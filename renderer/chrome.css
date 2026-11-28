@@ -950,3 +950,37 @@ body.pageless .rc-flag { font-size: 10px; }
 .grid.list .rcard .pinmark { left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; background: transparent; color: var(--accent); box-shadow: none; }
 .grid.list .rcard .pinmark svg.ic { width: 13px; height: 13px; }
 .grid.list .rcard .rinfo { padding-left: 32px; }
+
+/* ---------- Verre liquide (variante « Regular ») ---------- */
+/* Tout ce qui se superpose : menus, fenêtres, bulles, barres flottantes, infobulles. Voir glass.js pour la réfraction des bords. */
+:root {
+  --lg-fill: rgba(255, 255, 255, .4);
+  --lg-fill-panel: rgba(255, 255, 255, .64);
+  --lg-sheen: rgba(255, 255, 255, .5);
+  --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .95), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .6), inset 0 0 18px rgba(255, 255, 255, .3);
+  --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .16), 0 14px 38px rgba(0, 0, 0, .2), 0 3px 9px rgba(0, 0, 0, .1);
+}
+:root[data-theme="dark"] {
+  --lg-fill: rgba(40, 40, 46, .42);
+  --lg-fill-panel: rgba(34, 34, 38, .64);
+  --lg-sheen: rgba(255, 255, 255, .16);
+  --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .26), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .55), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .24), inset 0 0 18px rgba(255, 255, 255, .07);
+  --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .55), 0 16px 44px rgba(0, 0, 0, .5), 0 3px 10px rgba(0, 0, 0, .3);
+}
+:root[data-glass="on"] .lg {
+  background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), var(--lg-fill) !important;
+  -webkit-backdrop-filter: var(--lg-bf, blur(14px) saturate(180%)) !important;
+  backdrop-filter: var(--lg-bf, blur(14px) saturate(180%)) !important;
+  box-shadow: var(--lg-edge), var(--lg-drop) !important;
+}
+:root[data-glass="on"] .lg.lg-panel { background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), var(--lg-fill-panel) !important; }
+/* Le message flash garde un verre sombre (texte clair) en thème clair comme en thème sombre. */
+:root[data-glass="on"] #toast.lg {
+  --lg-fill: rgba(28, 28, 32, .5); --lg-sheen: rgba(255, 255, 255, .2);
+  --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .28), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .6), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .26), inset 0 0 18px rgba(255, 255, 255, .08);
+  --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .5), 0 14px 38px rgba(0, 0, 0, .42), 0 3px 9px rgba(0, 0, 0, .25);
+  color: #f5f5f7;
+}
+/* La fenêtre Paramètres devient transparente à l'intérieur : c'est le verre qui fait le fond. */
+:root[data-glass="on"] .settings.lg .set-nav, :root[data-glass="on"] .settings.lg .set-body { background: transparent; }
+:root[data-glass="on"] .settings.lg .set-nav { border-right-color: var(--lg-sep, rgba(128, 128, 128, .22)); }

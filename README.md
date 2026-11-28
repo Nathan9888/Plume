@@ -77,6 +77,9 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
   surlignage, **commentaire**, **émoji**). Le commentaire s'écrit dans une bulle, avec le passage concerné surligné ;
   `@nom` assigne le commentaire, `Ctrl+Entrée` l'envoie. Le sélecteur d'émojis a une recherche et des catégories ;
   choisir un émoji sur une sélection ajoute une *réaction* à ce passage. (Les drapeaux ne sont pas inclus : Windows ne les affiche pas en émojis.)
+- **Verre liquide (variante « Regular »)** : menus, fenêtres, bulles, barres flottantes, infobulles et messages sont en verre transparent qui
+  réfracte légèrement ce qu'il recouvre (bords déformés, fines franges colorées, liseré lumineux, ombre douce). Fonctionne dans l'application et dans
+  Chrome / Edge ; ailleurs, verre dépoli. Réglage : **Paramètres → Apparence → Interface → Verre liquide**. Voir `glass.js`.
 - **Clic droit partout** : chaque zone de l'interface a son menu (onglets, accueil, barres, plan, panneau latéral et ses cartes, champs de texte,
   boîtes de dialogue) ; `Maj` + clic droit laisse le menu natif. Voir `ctxui.js`.
 - **Menu contextuel** (clic droit) : couper/copier/coller, coller sans mise en forme, suggestions d'orthographe et
@@ -250,6 +253,7 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   selbar.js    barre flottante de mise en forme
   ctxmenu.js   menu contextuel du texte (orthographe, tableaux)
   ctxui.js     menus contextuels du reste de l'interface (onglets, accueil, panneaux, champs…)
+  glass.js     verre liquide : filtre de réfraction SVG appliqué à tout ce qui flotte (menus, fenêtres, bulles)
   hunspell.js  moteur de correction compatible Hunspell · dict-fr.js / dict-en.js : dictionnaires intégrés
   spell.js     soulignement ondulé, pastille de correction, carte « Vérification »
   cursors.js   curseurs dessinés (taille et couleur réglables)
