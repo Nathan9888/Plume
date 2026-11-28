@@ -75,8 +75,8 @@
   const hasBeforeContent = (el) => getComputedStyle(el, '::before').content !== 'none';
 
   /** Élément (ou ligne de tableau) qui chevauche la limite b : { el, kind } ou null. */
-  function locate(b) {
-    let el = ed;
+  function locate(b, root) {
+    let el = root || ed;
     for (let depth = 0; depth < 14; depth++) {
       const kids = blockKids(el);
       if (!kids.length) return el === ed ? null : { el, kind: 'text' };
@@ -118,6 +118,20 @@
     setVar(el, '--pgh', want);
   }
 
+  /* Ligne de tableau plus haute qu'une page : elle ne peut tenir sur aucune page, on la coupe comme du texte (chaque cellule repousse ses propres lignes). */
+  let tallRows = new Set();
+  function splitRow(row, b, seen) {
+    tallRows.add(row);
+    if (row.getAttribute(ATTR) === 'r') unmark(row);
+    for (const cell of row.cells) {
+      if (bottom(cell) <= b || top(cell) >= b + G.band) continue;
+      const hit = locate(b, cell);
+      if (!hit) continue;
+      if (hit.kind === 'text') markText(hit.el, b, seen);
+      else if (hit.kind === 'block') pushBlock(hit.el, b, seen);
+    }
+  }
+
   function markRow(table, b, seen) {
     const rows = table.rows;
     if (!rows.length) return;
@@ -127,6 +141,9 @@
     if (!row) return;
     const t = top(row);
     if (t >= b + G.band) return;
+    const nat = (bottom(row) - t) - (row.getAttribute(ATTR) === 'r' ? num(row.style.getPropertyValue('--pgy'), 0) : 0);
+    if (nat > G.contentH - 4 || tallRows.has(row)) { splitRow(row, b, seen); return; }
+    if (seen.has(row)) return;               // déjà descendue une fois : on ne la descend pas deux fois
     const cell = row.cells[0];
     const pad = cell ? num(getComputedStyle(cell).paddingTop, 0) : 0;
     const push = Math.max(1, b + G.band - t - pad);
@@ -138,6 +155,7 @@
   /** Bloc sans lignes de texte (trait, bloc décoré) : on le descend sous la zone interdite par sa marge haute. */
   function pushBlock(el, b, seen) {
     const target = b + G.band;
+    if (seen.has(el)) return;                // déjà descendu : un bloc plus haut qu'une page ne peut pas tenir, on le laisse déborder
     seen.add(el);
     for (let k = 0; k < 3; k++) {
       const cur = top(el);
@@ -189,9 +207,16 @@
 
       // 2. on parcourt les limites de page l'une après l'autre
       const seen = new Set();
+      tallRows = new Set();
       const breaks = Array.from(ed.querySelectorAll('.pagebreak'));
+      // Borne de sécurité : le nombre de pages ne peut pas dépasser (hauteur du contenu ÷ hauteur utile) de beaucoup, même si un élément
+      // ne peut tenir sur aucune page (sinon la boucle tournait jusqu'à 4000 pages à chaque frappe).
+      const lastEl = ed.lastElementChild;
+      const cap = Math.max(8, Math.min(4000, Math.ceil((lastEl ? bottom(lastEl) : 0) / G.contentH) * 2.5 + 10));
+      const t0 = performance.now();
       let j = 0, i = 0;
-      for (; i < 4000; i++) {
+      for (; i < cap; i++) {
+        if ((i & 15) === 15 && performance.now() - t0 > 250) break;       // jamais plus d'un quart de seconde par passage
         const b = i * G.step + G.contentH;
         while (j < breaks.length && top(breaks[j]) < b) setBreak(breaks[j++], seen);
         const last = ed.lastElementChild;
@@ -212,6 +237,7 @@
       const minH = G.pageH + i * G.step;
       const root = document.documentElement;
       if (root.style.getPropertyValue('--pg-minh') !== minH + 'px') root.style.setProperty('--pg-minh', minH + 'px');
+      if (root.style.getPropertyValue('--pg-ch') !== G.contentH + 'px') root.style.setProperty('--pg-ch', G.contentH + 'px');
       document.body.dataset.pages = String(pages);
     } finally {
       running = false;
@@ -226,6 +252,7 @@
     try {
       ed.querySelectorAll('[' + ATTR + ']').forEach(unmark);
       document.documentElement.style.removeProperty('--pg-minh');
+      document.documentElement.style.removeProperty('--pg-ch');
     } finally { running = false; obs.takeRecords(); }
   }
 

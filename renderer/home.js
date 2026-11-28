@@ -16,6 +16,66 @@
     return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
   }
 
+  /* ---------- Épingles : documents gardés en tête de leur liste (propres à cet appareil) ---------- */
+  const PIN_KEY = 'plume.pins';
+  let pins = new Set();
+  try { const a = JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); if (Array.isArray(a)) pins = new Set(a.filter((x) => typeof x === 'string').slice(0, 300)); } catch (_) { /* stockage indisponible */ }
+  const savePins = () => { try { localStorage.setItem(PIN_KEY, JSON.stringify(Array.from(pins))); } catch (_) { /* stockage indisponible */ } };
+  const keyFile = (p) => 'f:' + String(p).replace(/\//g, '\\').toLowerCase();
+  const keyCloud = (id) => 'c:' + id;
+  const isPinned = (k) => pins.has(k);
+  function togglePin(k) {
+    const on = !pins.has(k);
+    if (on) pins.add(k); else pins.delete(k);
+    savePins();
+    renderRecents();
+    P.toast(on ? 'Document épinglé : il reste en tête de sa liste.' : 'Document désépinglé.');
+  }
+  const pinItem = (k) => ({ label: isPinned(k) ? 'Désépingler' : 'Épingler', icon: 'i-pin', action: () => togglePin(k) });
+  /** Les documents épinglés d'abord, sans changer l'ordre relatif des autres. */
+  const pinFirst = (items, keyOf) => items.map((x, i) => [x, i]).sort((a, b) => (isPinned(keyOf(b[0])) - isPinned(keyOf(a[0]))) || a[1] - b[1]).map((a) => a[0]);
+  const pinMark = (k) => (isPinned(k) ? h('span', { class: 'pinmark', title: 'Épinglé' }, P.svgIcon('i-pin', 'sm')) : null);
+  const desk = () => typeof native !== 'undefined' && !native.web;
+
+  /** Met le fichier à la corbeille (Windows) après confirmation, puis l'oublie. */
+  async function trashFile(r) {
+    const ok = await P.confirm('Supprimer ce fichier ?', '« ' + (r.title || 'Sans titre') + ' » sera mis à la corbeille de Windows : vous pourrez le restaurer depuis la corbeille.', 'Supprimer');
+    if (!ok) return;
+    let res;
+    try { res = await native.recents.trash(r.path); } catch (err) { res = { error: String(err && err.message ? err.message : err) }; }
+    if (res && res.error) { P.toast(res.error, 6000); return; }
+    pins.delete(keyFile(r.path)); savePins();
+    if (P.app.closePath) await P.app.closePath(r.path);
+    P.toast('Fichier mis à la corbeille.');
+    refresh();
+  }
+  async function forget(r) {
+    try { await native.recents.remove(r.path); } catch (_) { /* ignoré */ }
+    pins.delete(keyFile(r.path)); savePins();
+    refresh();
+  }
+
+  /** Menu du fond de la page d'accueil. */
+  function homeMenu() {
+    return [
+      { label: 'Nouveau document', hint: 'Ctrl+N', icon: 'i-doc', action: () => P.app.newDoc() },
+      { label: 'Ouvrir un fichier…', hint: 'Ctrl+O', icon: 'i-folder', action: () => P.app.openDoc() },
+      '-',
+      { label: 'Galerie de modèles', checked: () => !!cfg().get('tplOpen'), action: () => { cfg().set('tplOpen', !cfg().get('tplOpen')); applyTplState(); } },
+      { label: 'Affichage', items: [
+        { label: 'En grille', icon: 'i-grid', checked: () => cfg().get('homeView') !== 'list', action: () => { cfg().set('homeView', 'grid'); renderRecents(); } },
+        { label: 'En liste', icon: 'i-rows', checked: () => cfg().get('homeView') === 'list', action: () => { cfg().set('homeView', 'list'); renderRecents(); } },
+      ] },
+      { label: 'Trier par', items: [
+        { label: 'Dernière ouverture', checked: () => cfg().get('homeSort') !== 'title', action: () => { cfg().set('homeSort', 'recent'); renderRecents(); } },
+        { label: 'Titre (A à Z)', checked: () => cfg().get('homeSort') === 'title', action: () => { cfg().set('homeSort', 'title'); renderRecents(); } },
+      ] },
+      '-',
+      { label: 'Rechercher dans vos documents', hint: 'Ctrl+F', icon: 'i-search', action: () => $('#home-q').focus() },
+      { label: 'Actualiser la liste', action: () => refresh() },
+    ];
+  }
+
   /* ---------- Modèles ---------- */
   function renderTemplates() {
     const grid = $('#tpl-grid');
@@ -28,6 +88,7 @@
         h('div', { class: 'tpl-name', text: tpl.name }),
         h('div', { class: 'tpl-sub', text: tpl.sub || ' ' }));
       b.dataset.tpl = tpl.id;
+      b.__ctx = () => [{ label: 'Nouveau document avec ce modèle', icon: 'i-doc', action: () => P.app.newFromTemplate(tpl) }, '-', ...homeMenu()];
       grid.append(b);
     }
     applyTplState();
@@ -53,25 +114,32 @@
 
   function card(r) {
     const open = () => P.app.openRecent(r.path);
+    const key = keyFile(r.path);
+    const menu = () => [
+      { label: 'Ouvrir', icon: 'i-folder', action: open },
+      pinItem(key),
+      '-',
+      ...(desk() ? [{ label: 'Afficher dans le dossier', disabled: !!r.missing, action: () => native.openExternal('reveal', r.path) },
+        { label: 'Copier le chemin', action: () => P.copyText(r.path, 'Chemin copié.') }, '-'] : []),
+      { label: 'Retirer de la liste', icon: 'i-close', action: () => forget(r) },
+      ...(native.recents && native.recents.trash ? [{ label: 'Supprimer le fichier…', icon: 'i-trash', action: () => trashFile(r) }] : []),
+    ];
     const more = h('button', { type: 'button', class: 'icon-btn rmore', title: 'Plus d’actions', 'aria-label': 'Plus d’actions pour ' + r.title,
       onclick: (e) => {
         e.stopPropagation();
         if (P.pop.isOpen() && P.pop.anchor() === more) { P.pop.close(); return; }
-        P.menu.open([
-          { label: 'Ouvrir', icon: 'i-folder', action: open },
-          { label: 'Afficher dans le dossier', disabled: !!r.missing, action: () => native.openExternal('reveal', r.path) },
-          '-',
-          { label: 'Retirer de la liste', icon: 'i-trash', action: async () => { try { await native.recents.remove(r.path); } catch (_) { /* ignoré */ } refresh(); } },
-        ], { anchor: more, align: 'right' });
+        P.menu.open(menu(), { anchor: more, align: 'right' });
       } }, P.svgIcon('i-more'));
     more.addEventListener('mousedown', (e) => e.stopPropagation());
     const el = h('div', { class: 'rcard' + (r.missing ? ' missing' : ''), role: 'button', tabindex: '0', title: r.path,
       onclick: open, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } } },
     h('div', { class: 'rthumb' }, previewEl(r)),
+    pinMark(key),
     h('div', { class: 'rinfo' },
       h('div', { class: 'rtitle', text: r.title || 'Sans titre' }),
       h('div', { class: 'rmeta' }, P.svgIcon(r.encrypted ? 'i-lock' : 'i-doc', 'sm'), r.missing ? 'Fichier introuvable' : 'Ouvert ' + fmtOpened(r.openedAt))),
     more);
+    el.__ctx = menu;
     return el;
   }
 
@@ -87,50 +155,62 @@
 
   function cloudCard(d) {
     const open = () => P.app.openCloud(d.id);
+    const key = keyCloud(d.id);
+    const menu = () => [
+      { label: 'Ouvrir', icon: 'i-folder', action: open },
+      pinItem(key),
+      '-',
+      { label: 'Supprimer du compte…', icon: 'i-trash', action: () => P.app.deleteCloud(d.id) },
+    ];
     const more = h('button', { type: 'button', class: 'icon-btn rmore', title: 'Plus d’actions', 'aria-label': 'Plus d’actions pour ' + d.title,
       onclick: (e) => {
         e.stopPropagation();
         if (P.pop.isOpen() && P.pop.anchor() === more) { P.pop.close(); return; }
-        P.menu.open([
-          { label: 'Ouvrir', icon: 'i-folder', action: open },
-          '-',
-          { label: 'Supprimer du compte…', icon: 'i-trash', action: () => P.app.deleteCloud(d.id) },
-        ], { anchor: more, align: 'right' });
+        P.menu.open(menu(), { anchor: more, align: 'right' });
       } }, P.svgIcon('i-more'));
     more.addEventListener('mousedown', (e) => e.stopPropagation());
-    return h('div', { class: 'rcard cloud', role: 'button', tabindex: '0', title: d.title,
+    const el = h('div', { class: 'rcard cloud', role: 'button', tabindex: '0', title: d.title,
       onclick: open, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } } },
     h('div', { class: 'rthumb' }, previewEl({ preview: (d.title ? d.title + '\n' : '') + (d.preview || '') })),
+    pinMark(key),
     h('div', { class: 'rinfo' },
       h('div', { class: 'rtitle', text: d.title || 'Sans titre' }),
       h('div', { class: 'rmeta' }, P.svgIcon('i-cloud', 'sm'), ago(d.updated_at))),
     more);
+    el.__ctx = menu;
+    return el;
   }
 
   /** Carte d'un document partagé avec moi : propriétaire, rôle, et « Quitter ». */
   function sharedCard(d) {
     const Y = P.sync;
     const open = () => P.app.openCloud(d.id);
+    const key = keyCloud(d.id);
     const owner = Y.person(d.user_id);
     const role = Y.roleOf(d.id);
+    const menu = () => [
+      { label: 'Ouvrir', icon: 'i-folder', action: open },
+      pinItem(key),
+      '-',
+      { label: 'Quitter ce document…', icon: 'i-trash', action: () => P.app.leaveShared(d.id) },
+    ];
     const more = h('button', { type: 'button', class: 'icon-btn rmore', title: 'Plus d’actions', 'aria-label': 'Plus d’actions pour ' + d.title,
       onclick: (e) => {
         e.stopPropagation();
         if (P.pop.isOpen() && P.pop.anchor() === more) { P.pop.close(); return; }
-        P.menu.open([
-          { label: 'Ouvrir', icon: 'i-folder', action: open },
-          '-',
-          { label: 'Quitter ce document…', icon: 'i-trash', action: () => P.app.leaveShared(d.id) },
-        ], { anchor: more, align: 'right' });
+        P.menu.open(menu(), { anchor: more, align: 'right' });
       } }, P.svgIcon('i-more'));
     more.addEventListener('mousedown', (e) => e.stopPropagation());
-    return h('div', { class: 'rcard cloud shared', role: 'button', tabindex: '0', title: d.title,
+    const el = h('div', { class: 'rcard cloud shared', role: 'button', tabindex: '0', title: d.title,
       onclick: open, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } } },
     h('div', { class: 'rthumb' }, previewEl({ preview: (d.title ? d.title + '\n' : '') + (d.preview || '') }), h('span', { class: 'role-badge r-' + role, text: (P.collab.ROLE[role] || '') })),
+    pinMark(key),
     h('div', { class: 'rinfo' },
       h('div', { class: 'rtitle', text: d.title || 'Sans titre' }),
       h('div', { class: 'rmeta' }, P.svgIcon('i-person', 'sm'), (owner ? owner.name : 'Partagé') + ' · ' + ago(d.updated_at))),
     more);
+    el.__ctx = menu;
+    return el;
   }
 
   function renderShared(on) {
@@ -145,6 +225,7 @@
     const q = $('#home-q').value.trim().toLowerCase();
     if (q) items = items.filter((d) => String(d.title || '').toLowerCase().includes(q) || String(d.preview || '').toLowerCase().includes(q));
     if (cfg().get('homeSort') === 'title') items.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' }));
+    items = pinFirst(items, (d) => keyCloud(d.id));
     $('#shared-count').textContent = items.length ? String(items.length) : '';
     if (!items.length) {
       box.append(h('div', { class: 'home-empty soft' }, q ? ['Aucun document partagé ne correspond à « ', h('b', { text: $('#home-q').value.trim() }), ' ».']
@@ -168,6 +249,7 @@
     const q = $('#home-q').value.trim().toLowerCase();
     if (q) items = items.filter((d) => String(d.title || '').toLowerCase().includes(q) || String(d.preview || '').toLowerCase().includes(q));
     if (cfg().get('homeSort') === 'title') items.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' }));
+    items = pinFirst(items, (d) => keyCloud(d.id));
     $('#cloud-count').textContent = items.length ? String(items.length) : '';
     const st = $('#cloud-state');
     st.className = 'cloud-state' + (Y.status === 'offline' || Y.status === 'error' ? ' err' : '');
@@ -195,6 +277,7 @@
     if (q) items = items.filter((r) => String(r.title || '').toLowerCase().includes(q) || String(r.preview || '').toLowerCase().includes(q));
     if (cfg().get('homeSort') === 'title') items.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' }));
     else items.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
+    items = pinFirst(items, (r) => keyFile(r.path));
 
     if (!items.length) {
       box.append(h('div', { class: 'home-empty' },
@@ -227,9 +310,10 @@
     $('#home-sort').addEventListener('change', (e) => { cfg().set('homeSort', e.target.value); renderRecents(); });
     $('#home-view').addEventListener('click', () => { cfg().set('homeView', cfg().get('homeView') === 'list' ? 'grid' : 'list'); renderRecents(); });
     $('#home-open').addEventListener('click', () => P.app.openDoc());
+    $('#home').__ctx = homeMenu;
     cfg().onChange((k) => { if (k === '*') { applyTplState(); renderRecents(); } });
     if (P.sync) P.sync.on((t) => { if ((t === 'docs' || t === 'auth' || t === 'status' || t === 'shares' || t === 'people') && !$('#home').hidden) renderCloud(); });
   }
 
-  P.home = { init, refresh, showTemplates, recents: () => recents };
+  P.home = { init, refresh, showTemplates, recents: () => recents, isPinned: (p) => isPinned(keyFile(p)) };
 })();

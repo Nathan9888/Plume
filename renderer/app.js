@@ -104,9 +104,27 @@
     h('button', { type: 'button', class: 'tab-x', title: 'Fermer l’onglet (Ctrl+W)', 'aria-label': 'Fermer l’onglet', tabindex: '-1',
       onclick: (e) => { e.stopPropagation(); closeTab(t.id, { mouse: true }); } }, P.svgIcon('i-close'), h('span', { class: 'dot' })));
     el.dataset.id = t.id;
+    el.__ctx = () => tabMenu(t.id);
     paintTab(el, t);
     if (titleRO) titleRO.observe($('.tab-title', el));
     return el;
+  }
+
+  function tabMenu(id) {
+    const i = app.tabInfo(id);
+    if (!i) return null;
+    const desk = typeof native !== 'undefined' && !native.web;
+    return [
+      { label: 'Enregistrer', hint: 'Ctrl+S', icon: 'i-save', action: () => app.saveTab(id) },
+      ...(i.path && desk ? [{ label: 'Afficher dans le dossier', icon: 'i-folder', action: () => native.openExternal('reveal', i.path) }] : []),
+      ...(i.path ? [{ label: 'Copier le chemin du fichier', action: () => P.copyText(i.path, 'Chemin copié.') }] : []),
+      '-',
+      { label: 'Fermer l’onglet', hint: 'Ctrl+W', icon: 'i-close', action: () => closeTab(id) },
+      { label: 'Fermer les autres onglets', disabled: i.count < 2, action: () => app.closeOthers(id) },
+      { label: 'Fermer les onglets à droite', disabled: i.last, action: () => app.closeRight(id) },
+      '-',
+      { label: 'Nouvel onglet', hint: 'Ctrl+T', icon: 'i-plus', action: () => newDoc() },
+    ];
   }
 
   /** Met à jour un onglet existant sans le recréer (survol, animation et focus restent intacts). */
@@ -279,6 +297,22 @@
   }
   app.closeTab = closeTab;
   app.closeActive = () => (inDoc() ? closeTab(activeId) : false);
+
+  /* Actions sur les onglets (menu contextuel de la barre d'onglets) */
+  const closeMany = async (list) => { for (const x of list) { if (!(await closeTab(x.id))) return false; } return true; };
+  app.closeOthers = (id) => closeMany(tabs.filter((t) => t.id !== id));
+  app.closeRight = (id) => { const i = tabs.findIndex((t) => t.id === id); return closeMany(i < 0 ? [] : tabs.slice(i + 1)); };
+  app.closeAll = () => closeMany(tabs.slice());
+  app.tabCount = () => tabs.length;
+  app.tabInfo = (id) => {
+    const t = tabById(id);
+    if (!t) return null;
+    const s = src(t), i = tabs.indexOf(t);
+    return { id, index: i, last: i === tabs.length - 1, count: tabs.length, title: tabTitle(t), path: s.path || null, cloud: !!s.cloud, dirty: !!s.dirty, password: !!s.password };
+  };
+  app.saveTab = async (id) => { if (id !== activeId) activate(id); return save(false); };
+  /** Ferme (sans question) les onglets propres ouverts sur ce fichier : il vient d'être supprimé. */
+  app.closePath = async (p) => { for (const t of tabs.slice()) if (samePath(src(t).path, p) && !src(t).dirty) await closeTab(t.id); };
 
   $('#tab-home').addEventListener('click', () => activate('home'));
   $('#tab-new').addEventListener('click', () => newDoc());

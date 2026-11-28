@@ -12,13 +12,10 @@ select:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px va
 .icon-btn:active { background: var(--ctl); }
 .icon-btn.lg { width: 32px; height: 32px; }
 
-/* Logo : tuile arrondie façon icône d'application macOS */
-.brand-tile { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: #fff;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 62%, #fff) 0%, var(--accent) 62%, color-mix(in srgb, var(--accent) 80%, #000) 100%);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .22), inset 0 .5px 0 rgba(255, 255, 255, .45); }
-.brand-tile svg.ic { width: 18px; height: 18px; stroke-width: 1.8; }
-.brand-tile.sm { width: 24px; height: 24px; border-radius: 6px; }
-.brand-tile.sm svg.ic { width: 15px; height: 15px; }
+/* Logo : icône d'application façon macOS (squircle cyan, feuilles en couches, liseré de verre) */
+.brand-tile { display: inline-block; flex: none; width: 30px; height: 30px; line-height: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .26)); }
+.brand-tile svg.ic { width: 100%; height: 100%; stroke: none; }
+.brand-tile.sm { width: 24px; height: 24px; }
 
 /* Listes déroulantes : bouton local à double chevron, comme les menus locaux de macOS */
 select { -webkit-appearance: none; appearance: none; height: 24px; padding: 0 22px 0 8px; border: 0; border-radius: 6px; background-color: var(--btn); color: var(--text);
@@ -69,8 +66,7 @@ option { background: var(--surface); color: var(--text); }
 .tab > *:not(.tab-bg) { position: relative; }
 .tab-home { flex: none; width: 37px; min-width: 37px; margin-right: 5px; justify-content: center; padding: 0; }
 .tab-home .tab-bg { right: 0; }
-.tab-home .brand-tile { width: 18px; height: 18px; border-radius: 5px; }
-.tab-home .brand-tile svg.ic { width: 12px; height: 12px; stroke-width: 2; }
+.tab-home .brand-tile { width: 20px; height: 20px; filter: drop-shadow(0 .5px 1px rgba(0, 0, 0, .25)); }
 .tab-ic { color: var(--muted); flex: none; width: 13px; height: 13px; }
 .tab-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
 /* le titre s'estompe au bord au lieu d'une ellipse, seulement quand il est trop long */
@@ -399,8 +395,7 @@ body.pageless #canvas { background: #fff; }
 .kbd-table h4 { margin: 16px 0 2px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 5px; background: var(--surface); box-shadow: 0 0 0 .5px var(--btn-line), 0 1px 0 var(--btn-line); font: 11.5px var(--ui); text-align: center; }
 .about-box { display: flex; align-items: center; gap: 16px; padding: 18px 0 8px; }
-.about-box .brand-tile { width: 64px; height: 64px; border-radius: 15px; }
-.about-box .brand-tile svg.ic { width: 38px; height: 38px; }
+.about-box .brand-tile { width: 72px; height: 72px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); }
 .about-box b { font: 700 20px var(--ui-display); letter-spacing: -.02em; }
 
 @media (max-width: 1100px) {
@@ -739,8 +734,7 @@ select[aria-expanded="true"] { background-color: var(--btn-hover); }
 .auth-drag { flex: none; height: env(titlebar-area-height, 36px); background: var(--tabband); -webkit-app-region: drag; }
 .auth-body { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 24px 16px 40px; }
 .auth-card { width: 360px; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 30px 28px 22px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-card), 0 18px 50px rgba(0, 0, 0, .1); }
-.auth-tile.brand-tile { align-self: center; width: 52px; height: 52px; border-radius: 14px; margin-bottom: 14px; }
-.auth-tile.brand-tile svg.ic { width: 28px; height: 28px; }
+.auth-tile.brand-tile { align-self: center; width: 64px; height: 64px; margin-bottom: 14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); }
 .auth-card h1 { margin: 0; text-align: center; font: 600 20px/1.25 var(--ui-display); letter-spacing: -.01em; }
 .auth-sub { margin: 6px 0 18px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .auth-fields { display: flex; flex-direction: column; gap: 10px; }
@@ -946,3 +940,13 @@ body.pageless .rc-flag { font-size: 10px; }
 
 .role-badge { position: absolute; left: 6px; bottom: 6px; padding: 1px 7px 2px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font: 600 10.5px/1.4 var(--ui); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .role-badge.r-edit { background: color-mix(in srgb, var(--accent) 86%, #000); }
+
+/* Une image ne peut pas être plus haute que la zone utile d'une page (sinon elle ne tiendrait sur aucune page) : elle est réduite sans déformation. */
+#page.sheet img { max-height: calc(var(--pg-ch, 100000px) - 28px); object-fit: contain; }
+
+/* Documents épinglés (accueil) */
+.rcard .pinmark { position: absolute; left: 6px; top: 6px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 1px 3px rgba(0, 0, 0, .3); pointer-events: none; }
+.rcard .pinmark svg.ic { width: 13px; height: 13px; stroke-width: 2; fill: currentColor; }
+.grid.list .rcard .pinmark { left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; background: transparent; color: var(--accent); box-shadow: none; }
+.grid.list .rcard .pinmark svg.ic { width: 13px; height: 13px; }
+.grid.list .rcard .rinfo { padding-left: 32px; }

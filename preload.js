@@ -57,6 +57,7 @@ contextBridge.exposeInMainWorld('native', {
     list: () => call('recents:list'),
     add: (entry) => call('recents:add', entry),
     remove: (p) => call('recents:remove', p),
+    trash: (p) => call('recents:trash', p),
     clear: () => call('recents:clear'),
     open: (p) => call('recents:open', p),
   },

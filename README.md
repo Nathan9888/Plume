@@ -64,7 +64,8 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
   (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`).
 - **Page d'accueil** : galerie de modèles (lettre, CV, notes de réunion, rapport, proposition, suivi de projet,
   liste de tâches, facture) et documents récents (grille ou liste, recherche, tri, « Afficher dans le dossier »).
-  Un document chiffré n'affiche jamais d'aperçu de son contenu.
+  Un document chiffré n'affiche jamais d'aperçu de son contenu. **Clic droit** sur un document : ouvrir, **épingler** (il reste en tête de sa liste),
+  afficher dans le dossier, copier le chemin, retirer de la liste ou **supprimer** le fichier (mis à la corbeille de Windows, après confirmation).
 - **Barre de menus** : Fichier, Édition, Affichage, Insertion, Format, Outils, Extensions, Aide, avec sous-menus,
   raccourcis affichés et navigation au clavier. La barre d'outils, en capsules sur une seule ligne, déploie le reste
   derrière un bouton « … » quand la fenêtre est étroite. Le titre du document est centré dans l'en-tête.
@@ -76,6 +77,8 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
   surlignage, **commentaire**, **émoji**). Le commentaire s'écrit dans une bulle, avec le passage concerné surligné ;
   `@nom` assigne le commentaire, `Ctrl+Entrée` l'envoie. Le sélecteur d'émojis a une recherche et des catégories ;
   choisir un émoji sur une sélection ajoute une *réaction* à ce passage. (Les drapeaux ne sont pas inclus : Windows ne les affiche pas en émojis.)
+- **Clic droit partout** : chaque zone de l'interface a son menu (onglets, accueil, barres, plan, panneau latéral et ses cartes, champs de texte,
+  boîtes de dialogue) ; `Maj` + clic droit laisse le menu natif. Voir `ctxui.js`.
 - **Menu contextuel** (clic droit) : couper/copier/coller, coller sans mise en forme, suggestions d'orthographe et
   « Ajouter au dictionnaire », commentaire, lien. Dans un tableau : insérer/supprimer lignes et colonnes, ligne de titre,
   diviser la cellule, trier, répartir lignes/colonnes à égalité, et **Options du tableau** (bordures, largeur, ligne de titre).
@@ -245,7 +248,8 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   palette.js   palette de commandes
   emoji.js     sélecteur d'émojis (recherche, catégories)
   selbar.js    barre flottante de mise en forme
-  ctxmenu.js   menu contextuel (orthographe, tableaux)
+  ctxmenu.js   menu contextuel du texte (orthographe, tableaux)
+  ctxui.js     menus contextuels du reste de l'interface (onglets, accueil, panneaux, champs…)
   hunspell.js  moteur de correction compatible Hunspell · dict-fr.js / dict-en.js : dictionnaires intégrés
   spell.js     soulignement ondulé, pastille de correction, carte « Vérification »
   cursors.js   curseurs dessinés (taille et couleur réglables)

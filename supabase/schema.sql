@@ -31,7 +31,7 @@ create table if not exists public.plume_profile (
 
 -- L'heure de modification est fixée par le serveur (pas par l'horloge de l'appareil)
 create or replace function public.plume_touch() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   new.updated_at := now();
   return new;
@@ -106,7 +106,7 @@ create table if not exists public.plume_presence (
 
 -- La clé de recherche du nom (minuscules, sans espaces autour) est calculée par le serveur
 create or replace function public.plume_dir_key() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   new.name := btrim(new.name);
   new.name_key := lower(new.name);
@@ -135,6 +135,8 @@ create or replace function public.plume_my_role(d uuid) returns text
 language sql security definer stable set search_path = public as $$
   select role from public.plume_shares where doc_id = d and user_id = auth.uid()
 $$;
+revoke execute on function public.plume_is_owner(uuid) from public, anon;
+revoke execute on function public.plume_my_role(uuid) from public, anon;
 grant execute on function public.plume_is_owner(uuid) to authenticated;
 grant execute on function public.plume_my_role(uuid) to authenticated;
 
@@ -148,10 +150,11 @@ end $$;
 drop trigger if exists plume_shares_gone on public.plume_shares;
 create trigger plume_shares_gone after delete on public.plume_shares
   for each row execute function public.plume_share_gone();
+revoke execute on function public.plume_share_gone() from public, anon, authenticated;   -- fonction de déclencheur : inutile de l'exposer
 
 -- Un destinataire ne peut ni s'approprier un document, ni le supprimer
 create or replace function public.plume_doc_guard() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   if tg_op = 'UPDATE' and auth.uid() is not null and old.user_id <> auth.uid() then
     new.user_id := old.user_id;

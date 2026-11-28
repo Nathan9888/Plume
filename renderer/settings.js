@@ -494,7 +494,7 @@
       body.append(shortcutsTable());
     } else if (id === 'about') {
       const info = (P.app && P.app.info) || {};
-      body.append(h('div', { class: 'about-box' }, h('span', { class: 'brand-tile' }, svgIcon('i-feather')),
+      body.append(h('div', { class: 'about-box' }, h('span', { class: 'brand-tile' }, svgIcon('i-logo')),
         h('div', {}, h('b', { text: 'Plume ' + (info.version || '') }),
           h('div', { class: 'muted', text: 'Traitement de texte local, simple et élégant.' }),
           h('div', { class: 'muted', text: [info.electron && 'Electron ' + info.electron, info.chrome && 'Chromium ' + info.chrome].filter(Boolean).join(' · ') }))));

@@ -579,6 +579,14 @@ ipcMain.handle('recents:remove', guard((_e, p) => {
   return true;
 }));
 
+// Supprime le fichier d'un document récent (mis à la corbeille de Windows : récupérable) puis le retire de la liste.
+ipcMain.handle('recents:trash', guard(async (_e, p) => {
+  if (typeof p !== 'string' || !loadRecents().some((x) => path.resolve(x.path) === path.resolve(p))) return { error: 'Ce document n’est plus dans la liste.' };
+  try { if (fs.existsSync(p)) await shell.trashItem(p); } catch (err) { return { error: 'Impossible de mettre le fichier à la corbeille : ' + (err && err.message ? err.message : err) }; }
+  saveRecents(loadRecents().filter((x) => path.resolve(x.path) !== path.resolve(p)));
+  return { ok: true };
+}));
+
 ipcMain.handle('recents:clear', guard(() => { saveRecents([]); return true; }));
 
 ipcMain.handle('recents:open', guard((_e, p) => {

@@ -51,6 +51,25 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3000);
   };
 
+  /** Copie du texte dans le presse-papiers (avec repli si l'API est refusée). */
+  P.copyText = async function (text, okMsg) {
+    const t = String(text == null ? '' : text);
+    try { await navigator.clipboard.writeText(t); } catch (_) {
+      const prev = document.activeElement;
+      const ta = P.h('textarea', { style: 'position:fixed;left:-9999px;top:0;opacity:0', 'aria-hidden': 'true', tabindex: '-1' });
+      ta.value = t;
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (__) { ok = false; }
+      ta.remove();
+      if (prev && prev.focus) { try { prev.focus(); } catch (__) { /* ignoré */ } }
+      if (!ok) { P.toast('Copie impossible.'); return false; }
+    }
+    P.toast(okMsg || 'Copié.');
+    return true;
+  };
+
   // ---------- Boîte de dialogue modale ----------
   /**
    * P.modal({title, message, fields:[{id,label,type,value,placeholder,options,list,required}], buttons})
@@ -135,7 +154,7 @@
       cur = null;
       c.els.forEach((e) => e.remove());
       document.removeEventListener('mousedown', c.onDown, true);
-      document.removeEventListener('keydown', c.onKey, true);
+      window.removeEventListener('keydown', c.onKey, true);
       window.removeEventListener('blur', c.onBlur);
       window.removeEventListener('resize', c.onBlur);
       if (c.anchor && c.anchor.setAttribute) c.anchor.setAttribute('aria-expanded', 'false');
@@ -171,12 +190,12 @@
         close();
       };
       c.onKey = (e) => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
         if (o.onKey) o.onKey(e);
       };
       c.onBlur = () => close();
       document.addEventListener('mousedown', c.onDown, true);
-      document.addEventListener('keydown', c.onKey, true);
+      window.addEventListener('keydown', c.onKey, true);       // avant les écouteurs du document : Échap ferme le menu seul, pas la boîte de dialogue dessous
       window.addEventListener('blur', c.onBlur);
       window.addEventListener('resize', c.onBlur);
       if (c.anchor && c.anchor.setAttribute) c.anchor.setAttribute('aria-expanded', 'true');

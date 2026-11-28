@@ -46,7 +46,7 @@
     ui.fine = h('p', { class: 'auth-fine', text: 'Vos documents sont enregistrés dans votre compte en ligne. La connexion n’a lieu qu’une fois : Plume vous reconnaît ensuite à chaque lancement, même sans Internet.' });
 
     const form = h('form', { class: 'auth-card', novalidate: '', onsubmit: (e) => { e.preventDefault(); submit(); } },
-      h('span', { class: 'brand-tile auth-tile' }, svgIcon('i-feather')),
+      h('span', { class: 'brand-tile auth-tile' }, svgIcon('i-logo')),
       ui.title, ui.sub, ui.note,
       h('div', { class: 'auth-fields' }, fields.email, ui.pwWrap, ui.pw2Wrap),
       ui.err, ui.go,
