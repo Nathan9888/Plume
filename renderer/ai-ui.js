@@ -506,17 +506,28 @@
     const none = { open() {}, close() {}, toggle() {}, fold() {}, home() {}, newChat() {}, isOpen: () => false, isRetracted: () => false };
     if (!el || !body) return none;
 
+    const sideEl = document.getElementById('side');
     let retracted = false;
     let memo = null;                                   // décalage de la fenêtre déployée, retrouvé au redéploiement
     const open = () => !el.hidden;
     const headH = () => { const hd = el.querySelector('.ap-head'); return (hd && hd.offsetHeight) || 58; };
-    // la barre d'outils reste visible : le panneau occupe la zone de travail sous elle, au maximum 700 px
-    const fullH = () => {
+    /* Dimensions : par défaut 388 px de large et la hauteur de la zone de travail sous la barre d'outils (au maximum 700 px) ; les quatre coins
+       permettent de les changer (taille mémorisée). */
+    const SKEY = 'plume.aipanel.size';
+    const MIN_W = 340, MIN_H = 360, DEF_W = 388;
+    const clampN = (v, a, b) => Math.max(a, Math.min(v, b));
+    let size = null;                                   // { w, h } choisis à la souris, sinon valeurs par défaut
+    try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && Number.isFinite(s.w) && Number.isFinite(s.h)) size = { w: s.w, h: s.h }; } catch (_) { /* ignoré */ }
+    const area = () => {
       const w = document.getElementById('workspace'), c = document.getElementById('chrome');
-      const room = w ? w.getBoundingClientRect().bottom - Math.max(w.getBoundingClientRect().top, c ? c.getBoundingClientRect().bottom : 0) : innerHeight;
-      return Math.max(260, Math.min(700, room - 24));
+      const r = w ? w.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      return { w: r.right - r.left, h: r.bottom - Math.max(r.top, c ? c.getBoundingClientRect().bottom : 0) };
     };
-    const layout = () => { el.style.height = (retracted ? headH() : fullH()) + 'px'; };
+    const maxW = () => Math.max(MIN_W, Math.min(960, area().w - 28));
+    const maxH = () => Math.max(MIN_H, area().h - 24);
+    const curW = () => clampN(size ? size.w : DEF_W, MIN_W, maxW());
+    const fullH = () => clampN(size ? size.h : Math.min(700, maxH()), MIN_H, maxH());
+    const layout = () => { el.style.width = curW() + 'px'; el.style.height = (retracted ? headH() : fullH()) + 'px'; el.classList.toggle('narrow', curW() < 380); };
 
     function paint() {
       el.classList.toggle('retracted', retracted);
@@ -558,8 +569,46 @@
     foldBtn.addEventListener('click', () => fold());
     closeBtn.addEventListener('click', close);
     el.querySelector('.ap-bar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) fold(); });
+    /* Redimensionnement par les coins : le coin opposé reste fixe (la fenêtre est ancrée en bas à droite, on compense avec le décalage de déplacement). */
+    el.querySelectorAll('.ap-rs').forEach((hd) => {
+      const dir = hd.dataset.dir;
+      hd.addEventListener('dblclick', () => { if (retracted) return; size = null; try { localStorage.removeItem(SKEY); } catch (_) { /* ignoré */ } layout(); P.drag.clamp(el); });
+      hd.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || retracted) return;
+        e.preventDefault(); e.stopPropagation();
+        const r = el.getBoundingClientRect();
+        const B = P.drag.bounds(el), p0 = P.drag.get(el);
+        const E = dir.includes('e'), W = dir.includes('w'), S = dir.includes('s'), N = dir.includes('n');
+        const mw = Math.max(MIN_W, Math.min(960, B.right - B.left - 16)), mh = Math.max(MIN_H, B.bottom - B.top - 12);
+        const x0 = e.clientX, y0 = e.clientY;
+        const rlim = sideEl && !sideEl.hidden && sideEl.offsetWidth ? sideEl.getBoundingClientRect().left - 8 : B.right;   // ne grandit pas sous le panneau latéral
+        let w = r.width, h = r.height;
+        hd.setPointerCapture(e.pointerId);
+        el.classList.add('dragging');
+        document.body.dataset.aprs = (dir === 'nw' || dir === 'se') ? 'nwse' : 'nesw';
+        const move = (ev) => {
+          let dx = ev.clientX - x0, dy = ev.clientY - y0, tx = p0.x, ty = p0.y;
+          w = r.width; h = r.height;
+          if (E) { dx = clampN(dx, MIN_W - r.width, Math.min(Math.max(0, rlim - r.right), mw - r.width)); w = r.width + dx; tx = p0.x + dx; }
+          if (W) { dx = clampN(dx, Math.max(Math.min(0, B.left - r.left), r.width - mw), r.width - MIN_W); w = r.width - dx; }
+          if (S) { dy = clampN(dy, MIN_H - r.height, Math.min(Math.max(0, B.bottom - r.bottom), mh - r.height)); h = r.height + dy; ty = p0.y + dy; }
+          if (N) { dy = clampN(dy, Math.max(Math.min(0, B.top - r.top), r.height - mh), r.height - MIN_H); h = r.height - dy; }
+          el.style.width = w + 'px'; el.style.height = h + 'px';
+          el.classList.toggle('narrow', w < 380);
+          P.drag.set(el, tx, ty);
+        };
+        const end = () => {
+          hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', end); hd.removeEventListener('pointercancel', end);
+          el.classList.remove('dragging');
+          delete document.body.dataset.aprs;
+          size = { w: Math.round(w), h: Math.round(h) };
+          try { localStorage.setItem(SKEY, JSON.stringify(size)); } catch (_) { /* ignoré */ }
+          P.drag.save(el);
+        };
+        hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+      });
+    });
     // à gauche du panneau latéral quand celui-ci est ouvert (il ne le recouvre pas)
-    const sideEl = document.getElementById('side');
     const placeRight = () => { el.style.right = ((sideEl && !sideEl.hidden ? sideEl.offsetWidth : 0) + 14) + 'px'; };
     placeRight();
     if (window.ResizeObserver && sideEl) new ResizeObserver(placeRight).observe(sideEl);
@@ -576,7 +625,7 @@
       close,
       toggle() { if (!open()) show(); else if (retracted) fold(false); else close(); },
       fold,
-      home() { retracted = false; memo = null; P.drag.reset(el); layout(); paint(); try { const all = JSON.parse(localStorage.getItem('plume.winpos') || '{}'); delete all.aipanel; localStorage.setItem('plume.winpos', JSON.stringify(all)); } catch (_) { /* ignoré */ } },
+      home() { retracted = false; memo = null; size = null; try { localStorage.removeItem(SKEY); } catch (_) { /* ignoré */ } P.drag.reset(el); layout(); paint(); try { const all = JSON.parse(localStorage.getItem('plume.winpos') || '{}'); delete all.aipanel; localStorage.setItem('plume.winpos', JSON.stringify(all)); } catch (_) { /* ignoré */ } },
       newChat() { if (!chat.root) buildChat(); stop(); chat.history = []; fillEmpty(); if (chat.input) chat.input.focus(); },
       isOpen: open,
       isRetracted: () => retracted,

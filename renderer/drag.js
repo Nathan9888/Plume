@@ -158,5 +158,5 @@
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 
-  P.drag = { get, set, clamp, reset: (el) => set(el, 0, 0), wins: WINS };
+  P.drag = { get, set, clamp, reset: (el) => set(el, 0, 0), save: (el) => { const c = cfgOf(el); if (c && c.keep) save(el, c); }, bounds: (el) => boundsOf(cfgOf(el)), wins: WINS };
 })();

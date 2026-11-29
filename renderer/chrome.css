@@ -998,7 +998,7 @@ body.pageless .rc-flag { font-size: 10px; }
 
 
 /* ---------- Panneau flottant de l'assistant IA ---------- */
-#aipanel { --lg-p: .5; position: absolute; z-index: 42; right: 14px; bottom: 12px; width: 388px; max-width: calc(100% - 28px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
+#aipanel { --lg-p: .5; position: absolute; z-index: 42; right: 14px; bottom: 12px; width: 388px; max-width: calc(100% - 28px); min-width: 340px; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
   background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--shadow-win);
   transition: height .34s cubic-bezier(.2, .8, .2, 1), translate .34s cubic-bezier(.2, .8, .2, 1); animation: ap-rise .3s cubic-bezier(.2, .8, .2, 1); }
 #aipanel[hidden] { display: none; }
@@ -1024,3 +1024,14 @@ body.pageless .rc-flag { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { #aipanel { transition: none; animation: none; } #ap-fold svg.ic, .ap-body { transition: none; } }
 body.focus #aipanel { display: none; }
 body.dragging-win, body.dragging-win * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* coins de redimensionnement du panneau de l'assistant */
+.ap-rs { position: absolute; z-index: 3; width: 22px; height: 22px; touch-action: none; }
+.ap-rs[data-dir="nw"] { left: 0; top: 0; cursor: var(--cur-nwse, nwse-resize); } .ap-rs[data-dir="se"] { right: 0; bottom: 0; cursor: var(--cur-nwse, nwse-resize); }
+.ap-rs[data-dir="ne"] { right: 0; top: 0; cursor: var(--cur-nesw, nesw-resize); } .ap-rs[data-dir="sw"] { left: 0; bottom: 0; cursor: var(--cur-nesw, nesw-resize); }
+#aipanel.narrow .as-hello b { font-size: 17px; }
+#aipanel.narrow .as-hello p { font-size: 12.5px; }
+#aipanel.narrow .as-hello .ai-star.lg { width: 38px; height: 38px; margin-bottom: 10px; }
+#aipanel.retracted .ap-rs { display: none; }
+body[data-aprs="nwse"], body[data-aprs="nwse"] * { cursor: var(--cur-nwse, nwse-resize) !important; user-select: none !important; -webkit-user-select: none !important; }
+body[data-aprs="nesw"], body[data-aprs="nesw"] * { cursor: var(--cur-nesw, nesw-resize) !important; user-select: none !important; -webkit-user-select: none !important; }
