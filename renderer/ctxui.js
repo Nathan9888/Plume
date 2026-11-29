@@ -60,8 +60,9 @@
   }
 
   const viewItems = () => { const m = P.menu.MENUS.find((x) => x.label === 'Affichage'); return m ? m.items() : []; };
-  const PANELS = [['comments', 'Commentaires'], ['suggestions', 'Suggestions'], ['versions', 'Versions'], ['variables', 'Variables'], ['assistant', 'Assistant IA']];
+  const PANELS = [['comments', 'Commentaires'], ['suggestions', 'Suggestions'], ['versions', 'Versions'], ['variables', 'Variables']];
   const panelItems = () => PANELS.map(([k, l]) => ({ label: l, checked: () => { const b = $('#sidetabs button.on'); return !$('#side').hidden && !!b && b.dataset.tab === k; }, action: () => P.showPanel(k) }));
+  const assistantItem = () => ({ label: 'Assistant IA', icon: 'i-sparkle', checked: () => !!(P.assistant && P.assistant.isOpen()), action: () => P.assistant && P.assistant.toggle() });
   const settingsItems = () => [
     { label: 'Paramètres…', icon: 'i-settings', action: () => S().openDialog('appearance') },
     { label: 'Raccourcis clavier', hint: 'Ctrl+/', icon: 'i-keyboard', action: () => S().openDialog('shortcuts') },
@@ -125,13 +126,24 @@
       '-',
       { label: 'Fermer le plan', icon: 'i-close', action: () => S().set('outline', false) },
     ]],
-    ['#sidebody .as-msg', (el) => {
+    ['#aipanel .as-msg, #sidebody .as-msg', (el) => {
       const own = cardItems(el);
       return own.length ? own : [{ label: 'Copier', icon: 'i-copy', action: () => P.copyText(el.innerText) }];
     }],
     ['#sidebody .card', (el) => cardItems(el)],
+    ['#aipanel', () => {
+      const A = P.assistant;
+      return [
+        { label: 'Nouvelle conversation', icon: 'i-edit', action: () => A.newChat() },
+        { label: A.isRetracted() ? 'Déployer l’assistant' : 'Rétracter vers le bas', icon: 'i-chev-down', action: () => A.fold() },
+        { label: 'Remettre à sa place', action: () => A.home() },
+        '-',
+        { label: 'Fermer l’assistant', icon: 'i-close', action: () => A.close() },
+      ];
+    }],
     ['#side, #siderail', () => [
       ...panelItems(),
+      assistantItem(),
       '-',
       { label: 'Fermer le panneau', icon: 'i-close', action: () => { $('#side').hidden = true; } },
     ]],

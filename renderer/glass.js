@@ -11,9 +11,9 @@
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
   /** Tout ce qui flotte au-dessus du document ou de l'interface. */
-  const SEL = '.menu, .pop-card, #selbar, .em-pop, #spellpill, #spellcard, #aicard, #voicecard, .crop-bar, #findbar, #atmenu, #tip, #toast, #focuspill, .modal, .settings, .cmt-pop, .pal';
+  const SEL = '.menu, .pop-card, #selbar, .em-pop, #spellpill, #spellcard, #aicard, #voicecard, .crop-bar, #findbar, #atmenu, #tip, #toast, #focuspill, .modal, .settings, .cmt-pop, .pal, #aipanel';
   /** Grands panneaux de lecture : un peu plus de matière pour que le texte reste net. */
-  const PANEL = '.modal, .settings, .pal, .pop-card, .cmt-pop, #aicard, #spellcard, .em-pop, #voicecard';
+  const PANEL = '.modal, .settings, .pal, .pop-card, .cmt-pop, #aicard, #spellcard, .em-pop, #voicecard, #aipanel';
   const root = document.documentElement;
   const supported = /Chrome\/\d+/.test(navigator.userAgent) && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'blur(1px)'));
   const MAX_FILTERS = 48;
@@ -124,7 +124,8 @@
     if (el.dataset.lgf === id) return;
     el.dataset.lgf = id;
     const panel = el.matches(PANEL);
-    el.style.setProperty('--lg-bf', 'blur(' + (panel ? 7 : 4.5) + 'px) saturate(1.75) brightness(1.03) url(#' + id + ')');
+    // plus le verre est transparent (--lg-s < 0), plus il floute ce qu'il recouvre : le texte reste lisible
+    el.style.setProperty('--lg-bf', 'blur(calc(' + (panel ? 7 : 4.5) + 'px + max(var(--lg-s, 0) * -1, 0) * 12px)) saturate(1.75) brightness(1.03) url(#' + id + ')');
   }
 
   const ro = new ResizeObserver((list) => { for (const e of list) sync(e.target); });

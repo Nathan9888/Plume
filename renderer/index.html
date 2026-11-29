@@ -310,7 +310,6 @@
               <button type="button" data-tab="suggestions">Suggestions</button>
               <button type="button" data-tab="versions">Versions</button>
               <button type="button" data-tab="variables">Variables</button>
-              <button type="button" data-tab="assistant">IA</button>
             </div>
             <button type="button" class="icon-btn" id="side-close" title="Fermer le panneau" aria-label="Fermer le panneau"><svg class="ic"><use href="#i-close"/></svg></button>
           </nav>
@@ -319,6 +318,20 @@
           <nav id="siderail" aria-label="Panneau latéral réduit"></nav>
           <button type="button" id="side-handle" class="side-handle" title="Réduire le panneau" aria-label="Réduire le panneau" aria-expanded="true"><svg class="ic"><use href="#i-chev-right"/></svg></button>
         </aside>
+
+        <section id="aipanel" hidden role="dialog" aria-label="Assistant IA">
+          <div class="ap-head">
+            <div class="ap-grip" id="ap-grip" role="button" tabindex="0" title="Rétracter ou déployer l’assistant" aria-label="Rétracter ou déployer l’assistant" aria-expanded="true"><span></span></div>
+            <div class="ap-bar">
+              <span class="ai-star"><svg class="ic sm"><use href="#i-sparkle"/></svg></span>
+              <b>Assistant IA</b>
+              <span class="ap-fill"></span>
+              <button type="button" class="icon-btn" id="ap-fold" title="Rétracter vers le bas" aria-label="Rétracter l’assistant" aria-expanded="true"><svg class="ic"><use href="#i-chev-down"/></svg></button>
+              <button type="button" class="icon-btn" id="ap-close" title="Fermer l’assistant" aria-label="Fermer l’assistant"><svg class="ic"><use href="#i-close"/></svg></button>
+            </div>
+          </div>
+          <div class="ap-body" id="ap-body"></div>
+        </section>
       </div>
 
       <footer id="status">
@@ -368,6 +381,7 @@
 <script src="ctxmenu.js"></script>
 <script src="ctxui.js"></script>
 <script src="glass.js"></script>
+<script src="drag.js"></script>
 <script src="focus.js"></script>
   <script src="cursors.js"></script>
   <script src="selects.js"></script>

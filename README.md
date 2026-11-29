@@ -80,6 +80,11 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
 - **Verre liquide (variante « Regular »)** : menus, fenêtres, bulles, barres flottantes, infobulles et messages sont en verre transparent qui
   réfracte légèrement ce qu'il recouvre (bords déformés, fines franges colorées, liseré lumineux, ombre douce). Fonctionne dans l'application et dans
   Chrome / Edge ; ailleurs, verre dépoli. Réglage : **Paramètres → Apparence → Interface → Verre liquide**. Voir `glass.js`.
+  Un **curseur « Transparence du verre »** (0 % presque opaque · 50 % rendu d'origine · 100 % très transparent, avec un flou qui augmente pour garder le texte lisible)
+  se règle dans **Paramètres → Apparence** et directement dans la carte du profil (clic sur votre pastille), où il remplace l'ancienne section « Mon rôle dans ce document ».
+- **Fenêtres déplaçables** : boîtes de dialogue, Paramètres, palette de commandes, saisie vocale, recherche et remplacement, cartes de l'assistant et de
+  l'orthographe, commentaires, émojis, carte du profil et panneau de l'assistant se saisissent par leur barre de titre (ou une zone vide) et se glissent
+  où l'on veut ; elles ne sortent jamais de l'écran. La saisie vocale, la recherche et l'assistant retrouvent leur place à la réouverture. Voir `drag.js`.
 - **Clic droit partout** : chaque zone de l'interface a son menu (onglets, accueil, barres, plan, panneau latéral et ses cartes, champs de texte,
   boîtes de dialogue) ; `Maj` + clic droit laisse le menu natif. Voir `ctxui.js`.
 - **Menu contextuel** (clic droit) : couper/copier/coller, coller sans mise en forme, suggestions d'orthographe et
@@ -125,7 +130,7 @@ N'utilisez jamais la clé *service_role* (secrète). Sans configuration, Plume r
 - **Partager** (bouton à côté d'Enregistrer, ou Fichier → Partager…) : on cherche une personne **par son nom** (celui de son profil ; si deux personnes ont le même nom, un numéro est ajouté : « Alice 2 »),
   on choisit son rôle — **Édition**, **Suggestion** (ses modifications sont proposées, pas appliquées) ou **Lecture** — et on peut le changer ou retirer l'accès à tout moment.
 - **Partagés avec moi** (page d'accueil) : les documents que d'autres ont partagés avec vous, avec le nom du propriétaire et votre rôle. « Quitter ce document » le retire de la liste.
-- **Menu de rôle** : en cliquant sur votre profil (à côté du bouton IA), « Mon rôle dans ce document » propose Édition / Suggestion / Lecture ; ce que le propriétaire ne vous a pas accordé est grisé.
+- **Mode** : le menu « Édition / Suggestion / Lecture » de la barre d'outils (en haut à droite) change votre mode ; ce que le propriétaire ne vous a pas accordé est grisé.
 - **Curseurs en direct** : les personnes qui ont le même document ouvert apparaissent en pastilles près des boutons, et leur curseur (avec leur nom) et leur sélection sont affichés dans le texte.
 - **Modifications simultanées** : le document est comparé paragraphe par paragraphe. Les modifications de paragraphes différents s'additionnent sans rien perdre ; si deux personnes modifient **le même paragraphe**,
   les deux versions sont conservées l'une sous l'autre (et vous êtes prévenu). Les changements des autres arrivent sans bouger votre curseur.
@@ -154,8 +159,8 @@ abonnement ni serveur : l'IA est **désactivée par défaut**, et rien n'est env
   Le résultat s'affiche en direct dans une carte : **Remplacer**, **Insérer dessous**, **En suggestion** (au nom de « Assistant IA », à accepter ou refuser
   dans le panneau Suggestions), Copier, Réessayer, et un champ pour préciser (« plus court… »). Tout est annulable avec `Ctrl+Z`.
 - *Demander à l'IA* (`Ctrl+Alt+J`, ou `/` → IA) : rédige un texte à partir d'une consigne, en tenant compte du début du document ; continuer l'écriture, générer un plan.
-- *Panneau Assistant* (bouton ✦ en haut à droite) : écran d'accueil avec pastilles d'actions (résumer, idées, plan, relecture… et « Plus »), choix du modèle en haut, champ de saisie arrondi, menu « + » pour les outils. La conversation connaît le document ; une pastille affiche la sélection transmise (retirable avec ×). Chaque réponse peut être insérée ou remplacer la sélection.
-  Le panneau latéral (commentaires, suggestions, versions, variables, IA) est **rétractable** : la poignée au milieu de son bord gauche le réduit en un rail d'icônes (avec les compteurs de commentaires et de suggestions) pour laisser toute la place au document ; une icône du rail ou la poignée le redéploie. Le bouton ✕ le ferme complètement. On peut aussi **saisir son bord gauche à la souris** : tiré vers la gauche, il s'élargit (jusqu'à 760 px, en laissant toujours 420 px au document) ; tiré vers la droite sous 280 px, il se rétracte en rail ; depuis le rail, tiré vers la gauche, il se redéploie. Un double-clic sur le bord bascule aussi, les flèches ←/→ ajustent la largeur au clavier, et la largeur choisie est mémorisée.
+- *Panneau Assistant* (bouton ✦ en haut à droite) : **panneau flottant en verre translucide**, sous la barre d'outils, au-dessus du document (qui reste visible à travers). Une poignée en haut le **rétracte vers le bas** (il ne reste que sa barre de titre, collée au bord inférieur ; un clic la redéploie) ; on le **déplace** en saisissant sa barre de titre, et il retrouve sa place à la réouverture (clic droit → « Remettre à sa place »). Il se range à gauche du panneau latéral quand celui-ci est ouvert. Écran d'accueil avec pastilles d'actions (résumer, idées, plan, relecture… et « Plus »), choix du modèle en haut, champ de saisie arrondi, menu « + » pour les outils. La conversation connaît le document ; une pastille affiche la sélection transmise (retirable avec ×). Chaque réponse peut être insérée ou remplacer la sélection.
+  Le panneau latéral (commentaires, suggestions, versions, variables) est **rétractable** : la poignée au milieu de son bord gauche le réduit en un rail d'icônes (avec les compteurs de commentaires et de suggestions) pour laisser toute la place au document ; une icône du rail ou la poignée le redéploie. Le bouton ✕ le ferme complètement. On peut aussi **saisir son bord gauche à la souris** : tiré vers la gauche, il s'élargit (jusqu'à 760 px, en laissant toujours 420 px au document) ; tiré vers la droite sous 280 px, il se rétracte en rail ; depuis le rail, tiré vers la gauche, il se redéploie. Un double-clic sur le bord bascule aussi, les flèches ←/→ ajustent la largeur au clavier, et la largeur choisie est mémorisée.
 - *Relecture* (Outils → Assistant IA, ou la carte d'orthographe) : fautes et tournures maladroites listées une à une, avec **Appliquer / Ignorer / Tout appliquer**.
 - *Orthographe* : la pastille d'un mot fautif propose « Corriger la phrase avec l'IA ».
 - **Confidentialité** : seul le texte concerné (sélection ; document entier pour le panneau et la relecture) et votre consigne partent vers `api.anthropic.com` ;
@@ -254,11 +259,12 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   ctxmenu.js   menu contextuel du texte (orthographe, tableaux)
   ctxui.js     menus contextuels du reste de l'interface (onglets, accueil, panneaux, champs…)
   glass.js     verre liquide : filtre de réfraction SVG appliqué à tout ce qui flotte (menus, fenêtres, bulles)
+  drag.js      fenêtres flottantes déplaçables (propriété CSS translate, bornes d'écran, positions mémorisées)
   hunspell.js  moteur de correction compatible Hunspell · dict-fr.js / dict-en.js : dictionnaires intégrés
   spell.js     soulignement ondulé, pastille de correction, carte « Vérification »
   cursors.js   curseurs dessinés (taille et couleur réglables)
   selects.js   listes déroulantes (<select>) au style macOS · colorpop.js : palette de couleurs
-  ai.js        noyau de l'assistant IA (consignes, garde-fous, insertion) · ai-ui.js : carte, panneau Assistant, relecture
+  ai.js        noyau de l'assistant IA (consignes, garde-fous, insertion) · ai-ui.js : cartes, panneau flottant de l'Assistant, relecture
   focus.js     mode concentration
 web/           version navigateur : native-web.js (remplace le pont Electron) et build.js (assemble Plume.html)
   review.js    commentaires et mode Suggestion
@@ -270,7 +276,7 @@ web/           version navigateur : native-web.js (remplace le pont Electron) et
   menus.js     barre de menus et menus déroulants
   home.js      page d'accueil (dont « Partagés avec moi »)
   collab.js    fusion à trois par blocs, curseurs des autres, pastilles de présence
-  share.js     dialogue Partager, menu de rôle du profil
+  share.js     dialogue Partager
   start.js     démarrage
 ```
 

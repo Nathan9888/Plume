@@ -40,6 +40,8 @@
       desc: 'Masque les menus et la barre d’outils (Ctrl+Maj+F).' },
     { key: 'liquidGlass', section: 'appearance', grp: 'Interface', type: 'toggle', def: true, label: 'Verre liquide',
       desc: 'Menus, fenêtres et bulles en verre transparent qui réfracte ce qu’il recouvre (variante « Regular »).' },
+    { key: 'glassClarity', section: 'appearance', grp: 'Interface', type: 'range', def: 50, min: 0, max: 100, step: 1, dep: 'liquidGlass', label: 'Transparence du verre',
+      desc: 'De presque opaque (0 %) à très transparent (100 %). S’applique aux menus, aux fenêtres et au panneau de l’assistant.', fmt: (v) => v + ' %' },
     { key: 'outline', section: 'appearance', grp: 'Interface', quick: true, type: 'toggle', def: true, label: 'Plan du document',
       desc: 'Affiche la liste des titres à gauche du document.' },
     { key: 'selBar', section: 'edit', grp: 'Édition', type: 'toggle', def: true, label: 'Pastille d’actions sous la sélection',
@@ -98,7 +100,11 @@
     { key: 'tplOpen', hidden: true, type: 'toggle', def: false },
   ];
   const optVals = (d) => (d.options || []).map((o) => (Array.isArray(o) ? o[0] : o));
-  const valid = (d, v) => (d.type === 'toggle' ? typeof v === 'boolean' : optVals(d).some((x) => x === v));
+  const valid = (d, v) => {
+    if (d.type === 'toggle') return typeof v === 'boolean';
+    if (d.type === 'range') return typeof v === 'number' && Number.isFinite(v) && v >= d.min && v <= d.max;
+    return optVals(d).some((x) => x === v);
+  };
 
   const S = {};
   const listeners = new Set();
@@ -133,6 +139,8 @@
     uiZoom() { const n = nat(); if (n && n.setUiZoom) n.setUiZoom(S.uiZoom / 100); },
     compact() { document.body.classList.toggle('compact', S.compact); },
     liquidGlass() { if (P.glass) P.glass.refresh(); },
+    /** 0 % = verre presque opaque, 50 % = rendu d'origine, 100 % = très transparent. Le CSS en tire --lg-s (de -1 à 1, négatif = plus de transparence). */
+    glassClarity() { root.style.setProperty('--lg-s', String(Math.round((50 - S.glassClarity) * 2) / 100)); },
     outline() { if (P.app && P.app.syncOutline) P.app.syncOutline(); },
     pageZoom() { root.style.setProperty('--pz', String(S.pageZoom / 100)); const z = P.$('#tb-zoom'); if (z) z.value = String(S.pageZoom); },
     pageGuides() { document.body.classList.toggle('noguides', !S.pageGuides); },
@@ -251,6 +259,21 @@
       ['cursorColor', 'cursorSize', 'cursorOn'].forEach((k) => bind(wrap, k, fill));
       return wrap;
     }
+    if (d.type === 'range') {
+      const out = h('output');
+      const inp = h('input', { type: 'range', class: 'slider', min: String(d.min), max: String(d.max), step: String(d.step || 1), 'aria-label': label });
+      inp.addEventListener('input', () => set(d.key, Number(inp.value)));
+      const wrap = h('div', { class: 'range' }, inp, out);
+      bind(wrap, d.key, () => {
+        const v = S[d.key];
+        inp.value = String(v);
+        inp.style.setProperty('--p', ((v - d.min) / (d.max - d.min) * 100) + '%');
+        out.textContent = d.fmt ? d.fmt(v) : String(v);
+        inp.setAttribute('aria-valuetext', out.textContent);
+      });
+      if (d.dep) bind(wrap, d.dep, () => { const off = S[d.dep] === false; inp.disabled = off; wrap.classList.toggle('off', off); });
+      return wrap;
+    }
     if (d.type === 'stepper') {
       const out = h('output', { 'aria-live': 'polite' });
       const step = (dir) => {
@@ -297,7 +320,9 @@
       SCHEMA.filter((d) => d.quick && d.section === keys).forEach((d) => box.append(rowOf(d, 'row')));
       return h('div', { class: 'pc-sec' }, h('h4', { text: title }), box);
     };
-    const roles = P.share && P.app && P.app.inDoc && P.app.inDoc() ? P.share.roleSection(() => P.pop.close()) : null;
+    // à la place de l'ancienne section « Mon rôle dans ce document » (le mode reste réglable depuis la barre d'outils) : le curseur de transparence du verre
+    const gd = SCHEMA.find((d) => d.key === 'glassClarity');
+    const glass = h('div', { class: 'pc-sec pc-glass' }, h('h4', { text: 'Verre liquide' }), h('div', { class: 'group' }, rowOf(SCHEMA.find((d) => d.key === 'liquidGlass'), 'row'), rowOf(gd, 'row')));
     const Ys = P.sync;
     const who = Ys && Ys.account && Ys.account.signedIn ? (Ys.account.email || 'Compte en ligne') : 'Compte local · vos données restent sur cet ordinateur';
     const card = h('div', { class: 'pop-card', role: 'dialog', 'aria-label': 'Compte et paramètres' },
@@ -307,7 +332,7 @@
           h('div', { class: 'pc-name', text: P.state.author || 'Moi' }),
           h('div', { class: 'pc-sub', text: who })),
         h('button', { type: 'button', class: 'chipbtn', text: 'Modifier le nom', onclick: () => { P.pop.close(); P.app.askAuthor(false); } })),
-      roles,
+      glass,
       section('Apparence', 'appearance'),
       section('Édition', 'edit'),
       section('Fichiers et données', 'files'),

@@ -383,7 +383,7 @@ button:disabled { opacity: .45; }
 @media print {
   html, body { height: auto; overflow: visible; background: #fff; }
   #app, #views, #docview { display: block; position: static; height: auto; overflow: visible; }
-  #tabstrip, #chrome, #dochead, #toolbar, #outline, #side, #status, #findbar, #atmenu, #tip, #toast, #pop, #home, .overlay { display: none !important; }
+  #tabstrip, #chrome, #dochead, #toolbar, #outline, #side, #aipanel, #status, #findbar, #atmenu, #tip, #toast, #pop, #home, .overlay { display: none !important; }
   #workspace, #canvas, #scroller, body.pageless #scroller { display: block; overflow: visible; padding: 0 !important; background: #fff; }
   #page.sheet, body.pageless #page.sheet { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; filter: none !important; zoom: 1 !important; }
   .cmt, .cmt.resolved, .cmt.active { background: none; border-bottom: 0; }

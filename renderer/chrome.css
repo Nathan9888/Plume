@@ -305,6 +305,23 @@ body.pageless #canvas { background: #fff; }
 .stepper button:first-of-type { border-radius: 6px 0 0 6px; }
 .stepper button:last-of-type { border-radius: 0 6px 6px 0; margin-left: 1px; }
 .stepper button:hover { background: var(--btn-hover); }
+/* curseur (réglage à valeur continue), style macOS */
+.range { display: flex; align-items: center; gap: 10px; flex: none; }
+.range output { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+.range.off { opacity: .45; }
+.pop-card .range .slider { width: 112px; }
+.slider { -webkit-appearance: none; appearance: none; width: 132px; height: 22px; margin: 0; padding: 0; background: transparent; outline: 0; cursor: var(--cur-pointer, pointer); --p: 50%; }
+.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent) var(--p), color-mix(in srgb, var(--text) 18%, transparent) var(--p)); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; border: 0;
+  background: linear-gradient(180deg, #fff, #f3f3f5); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 0 transparent; transition: transform .12s, box-shadow .12s; }
+.slider:hover::-webkit-slider-thumb { transform: scale(1.06); }
+.slider:active::-webkit-slider-thumb { transform: scale(1.12); }
+.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 3px var(--focus); }
+.slider:disabled { cursor: default; }
+.slider::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 1px 4px rgba(0, 0, 0, .28); }
 /* Apparence : trois aperçus de fenêtre (clair, sombre, système) */
 .appear { display: flex; gap: 14px; justify-content: center; }
 .ap-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 12px; }
@@ -925,18 +942,6 @@ body.pageless .rc-flag { font-size: 10px; }
 .sh-row .sh-role { max-width: 150px; }
 .sh-note { margin: 10px 2px 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 
-.pc-role .role-box { display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 10px; background: var(--ctl); }
-.role-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text); text-align: left; }
-.role-opt:hover:not(:disabled) { background: var(--hover); }
-.role-opt.on { background: var(--ctl-on); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .14); }
-.role-opt:disabled { opacity: .5; }
-.ro-ic { display: grid; place-items: center; width: 22px; color: var(--accent); }
-.role-opt:disabled .ro-ic { color: var(--muted); }
-.ro-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ro-txt b { font-weight: 500; }
-.ro-txt span { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
-.ro-ck { width: 16px; color: var(--accent); }
-.role-note { margin: 6px 4px 0; color: var(--muted); font-size: 11.5px; }
 
 .role-badge { position: absolute; left: 6px; bottom: 6px; padding: 1px 7px 2px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font: 600 10.5px/1.4 var(--ui); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .role-badge.r-edit { background: color-mix(in srgb, var(--accent) 86%, #000); }
@@ -954,29 +959,35 @@ body.pageless .rc-flag { font-size: 10px; }
 /* ---------- Verre liquide (variante « Regular ») ---------- */
 /* Tout ce qui se superpose : menus, fenêtres, bulles, barres flottantes, infobulles. Voir glass.js pour la réfraction des bords. */
 :root {
-  --lg-fill: rgba(255, 255, 255, .4);
-  --lg-fill-panel: rgba(255, 255, 255, .64);
+  --lg-s: 0;                         /* curseur « Transparence » : -1 (très transparent) … 0 (d'origine) … 1 (presque opaque) */
+  --lg-c: 255 255 255; --lg-f: .4;   /* teinte et opacité de base des bulles et menus */
+  --lg-pc: 255 255 255; --lg-p: .64; /* idem pour les grands panneaux de lecture */
   --lg-sheen: rgba(255, 255, 255, .5);
   --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .95), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .6), inset 0 0 18px rgba(255, 255, 255, .3);
   --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .16), 0 14px 38px rgba(0, 0, 0, .2), 0 3px 9px rgba(0, 0, 0, .1);
 }
 :root[data-theme="dark"] {
-  --lg-fill: rgba(40, 40, 46, .42);
-  --lg-fill-panel: rgba(34, 34, 38, .64);
+  --lg-c: 40 40 46; --lg-f: .42;
+  --lg-pc: 34 34 38; --lg-p: .64;
   --lg-sheen: rgba(255, 255, 255, .16);
   --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .26), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .55), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .24), inset 0 0 18px rgba(255, 255, 255, .07);
   --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .55), 0 16px 44px rgba(0, 0, 0, .5), 0 3px 10px rgba(0, 0, 0, .3);
 }
 :root[data-glass="on"] .lg {
-  background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), var(--lg-fill) !important;
+  /* opacité = base + (cible − base) × curseur, vers presque opaque (.97) ou presque transparent (.05) */
+  --lg-fa: calc(var(--lg-f) + max(var(--lg-s), 0) * (.97 - var(--lg-f)) + min(var(--lg-s), 0) * (var(--lg-f) - .05));
+  background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), rgb(var(--lg-c) / var(--lg-fa)) !important;
   -webkit-backdrop-filter: var(--lg-bf, blur(14px) saturate(180%)) !important;
   backdrop-filter: var(--lg-bf, blur(14px) saturate(180%)) !important;
   box-shadow: var(--lg-edge), var(--lg-drop) !important;
 }
-:root[data-glass="on"] .lg.lg-panel { background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), var(--lg-fill-panel) !important; }
+:root[data-glass="on"] .lg.lg-panel {
+  --lg-fa: calc(var(--lg-p) + max(var(--lg-s), 0) * (.97 - var(--lg-p)) + min(var(--lg-s), 0) * (var(--lg-p) - .05));
+  background: linear-gradient(180deg, var(--lg-sheen), transparent 42%), rgb(var(--lg-pc) / var(--lg-fa)) !important;
+}
 /* Le message flash garde un verre sombre (texte clair) en thème clair comme en thème sombre. */
 :root[data-glass="on"] #toast.lg {
-  --lg-fill: rgba(28, 28, 32, .5); --lg-sheen: rgba(255, 255, 255, .2);
+  --lg-c: 28 28 32; --lg-f: .5; --lg-sheen: rgba(255, 255, 255, .2);
   --lg-edge: inset 0 0 0 .5px rgba(255, 255, 255, .28), inset 1px 1.6px 0 -.5px rgba(255, 255, 255, .6), inset -1px -1.6px 0 -.5px rgba(255, 255, 255, .26), inset 0 0 18px rgba(255, 255, 255, .08);
   --lg-drop: 0 0 0 .5px rgba(0, 0, 0, .5), 0 14px 38px rgba(0, 0, 0, .42), 0 3px 9px rgba(0, 0, 0, .25);
   color: #f5f5f7;
@@ -984,3 +995,32 @@ body.pageless .rc-flag { font-size: 10px; }
 /* La fenêtre Paramètres devient transparente à l'intérieur : c'est le verre qui fait le fond. */
 :root[data-glass="on"] .settings.lg .set-nav, :root[data-glass="on"] .settings.lg .set-body { background: transparent; }
 :root[data-glass="on"] .settings.lg .set-nav { border-right-color: var(--lg-sep, rgba(128, 128, 128, .22)); }
+
+
+/* ---------- Panneau flottant de l'assistant IA ---------- */
+#aipanel { --lg-p: .5; position: absolute; z-index: 42; right: 14px; bottom: 12px; width: 388px; max-width: calc(100% - 28px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
+  background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--shadow-win);
+  transition: height .34s cubic-bezier(.2, .8, .2, 1), translate .34s cubic-bezier(.2, .8, .2, 1); animation: ap-rise .3s cubic-bezier(.2, .8, .2, 1); }
+#aipanel[hidden] { display: none; }
+#aipanel.dragging { transition: none; }
+@keyframes ap-rise { from { opacity: 0; transform: translateY(22px) scale(.985); } to { opacity: 1; transform: none; } }
+.ap-head { flex: none; user-select: none; -webkit-user-select: none; }
+.ap-grip { display: grid; place-items: center; height: 18px; outline: 0; cursor: var(--cur-pointer, pointer); }
+.ap-grip span { width: 46px; height: 4.5px; border-radius: 3px; background: color-mix(in srgb, var(--text) 30%, transparent); transition: background .15s, width .15s; }
+.ap-grip:hover span, .ap-grip:focus-visible span { width: 54px; background: color-mix(in srgb, var(--text) 52%, transparent); }
+.ap-grip:focus-visible span { box-shadow: 0 0 0 3px var(--focus); }
+.ap-bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 16px; }
+.ap-bar b { font: 650 13.5px var(--ui-display); letter-spacing: -.005em; }
+.ap-bar .ap-fill { flex: 1; }
+.ap-bar .ai-star { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; }
+#ap-fold svg.ic { transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+#aipanel.retracted #ap-fold svg.ic { transform: rotate(180deg); }
+.ap-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; transition: opacity .22s; }
+.ap-body > .as-root { flex: 1; height: auto; min-height: 0; background: transparent; }
+#aipanel.retracted .ap-body { opacity: 0; pointer-events: none; transition: opacity .12s; }
+#aipanel.retracted .ap-bar { cursor: var(--cur-pointer, pointer); }
+:root[data-glass="on"] #aipanel .as-chip, :root[data-glass="on"] #aipanel .as-sel { background: color-mix(in srgb, var(--surface) 58%, transparent); }
+:root[data-glass="on"] #aipanel .as-field, :root[data-glass="on"] #aipanel .as-plus, :root[data-glass="on"] #aipanel .as-msg.user { background: color-mix(in srgb, var(--text) 9%, transparent); }
+@media (prefers-reduced-motion: reduce) { #aipanel { transition: none; animation: none; } #ap-fold svg.ic, .ap-body { transition: none; } }
+body.focus #aipanel { display: none; }
+body.dragging-win, body.dragging-win * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }

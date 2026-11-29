@@ -494,6 +494,96 @@
   };
 
   /* ====================================================================================================================
+     Panneau flottant de l'assistant : en verre, déplaçable, rétractable vers le bas (il ne reste alors que sa barre de titre)
+     ==================================================================================================================== */
+  P.assistant = (function () {
+    const el = document.getElementById('aipanel');
+    const body = document.getElementById('ap-body');
+    const grip = document.getElementById('ap-grip');
+    const foldBtn = document.getElementById('ap-fold');
+    const closeBtn = document.getElementById('ap-close');
+    const toolbarBtn = document.getElementById('btn-ai');
+    const none = { open() {}, close() {}, toggle() {}, fold() {}, home() {}, newChat() {}, isOpen: () => false, isRetracted: () => false };
+    if (!el || !body) return none;
+
+    let retracted = false;
+    let memo = null;                                   // décalage de la fenêtre déployée, retrouvé au redéploiement
+    const open = () => !el.hidden;
+    const headH = () => { const hd = el.querySelector('.ap-head'); return (hd && hd.offsetHeight) || 58; };
+    // la barre d'outils reste visible : le panneau occupe la zone de travail sous elle, au maximum 700 px
+    const fullH = () => {
+      const w = document.getElementById('workspace'), c = document.getElementById('chrome');
+      const room = w ? w.getBoundingClientRect().bottom - Math.max(w.getBoundingClientRect().top, c ? c.getBoundingClientRect().bottom : 0) : innerHeight;
+      return Math.max(260, Math.min(700, room - 24));
+    };
+    const layout = () => { el.style.height = (retracted ? headH() : fullH()) + 'px'; };
+
+    function paint() {
+      el.classList.toggle('retracted', retracted);
+      body.inert = retracted;
+      for (const b of [grip, foldBtn]) b.setAttribute('aria-expanded', String(!retracted));
+      const t = retracted ? 'Déployer l’assistant' : 'Rétracter vers le bas';
+      foldBtn.title = t; foldBtn.setAttribute('aria-label', t);
+      if (toolbarBtn) toolbarBtn.classList.toggle('on', open());
+    }
+
+    function fold(force) {
+      const want = typeof force === 'boolean' ? force : !retracted;
+      if (want === retracted || !open()) return;
+      const cur = P.drag.get(el);
+      if (want) { memo = cur; P.drag.set(el, cur.x, 0); }                      // la barre vient se ranger au bord inférieur
+      else { P.drag.set(el, cur.x, memo ? memo.y + cur.y : cur.y); memo = null; }
+      retracted = want;
+      layout();
+      paint();
+      if (!retracted) setTimeout(() => { P.drag.clamp(el); if (chat.input) chat.input.focus(); }, 340);
+    }
+
+    function show() {
+      if (!P.app.inDoc()) { P.toast('Ouvrez un document pour utiliser l’assistant.'); return; }
+      if (!body.contains(chat.root)) P.panels.assistant(body);
+      const wasHidden = el.hidden;
+      placeRight();
+      retracted = false; memo = null;
+      el.hidden = false;
+      layout();
+      paint();
+      if (wasHidden) P.drag.clamp(el);
+      setTimeout(() => { if (chat.input) chat.input.focus(); }, 60);
+    }
+    function close() { el.hidden = true; paint(); }
+
+    grip.addEventListener('click', () => fold());
+    grip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(); } });
+    foldBtn.addEventListener('click', () => fold());
+    closeBtn.addEventListener('click', close);
+    el.querySelector('.ap-bar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) fold(); });
+    // à gauche du panneau latéral quand celui-ci est ouvert (il ne le recouvre pas)
+    const sideEl = document.getElementById('side');
+    const placeRight = () => { el.style.right = ((sideEl && !sideEl.hidden ? sideEl.offsetWidth : 0) + 14) + 'px'; };
+    placeRight();
+    if (window.ResizeObserver && sideEl) new ResizeObserver(placeRight).observe(sideEl);
+    // le panneau suit la hauteur de la zone de travail ; réduit, il reste collé au bord inférieur
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (open()) { layout(); P.drag.clamp(el); } });
+      ro.observe(document.getElementById('workspace'));
+      const chromeEl = document.getElementById('chrome');
+      if (chromeEl) ro.observe(chromeEl);
+    }
+
+    return {
+      open: show,
+      close,
+      toggle() { if (!open()) show(); else if (retracted) fold(false); else close(); },
+      fold,
+      home() { retracted = false; memo = null; P.drag.reset(el); layout(); paint(); try { const all = JSON.parse(localStorage.getItem('plume.winpos') || '{}'); delete all.aipanel; localStorage.setItem('plume.winpos', JSON.stringify(all)); } catch (_) { /* ignoré */ } },
+      newChat() { if (!chat.root) buildChat(); stop(); chat.history = []; fillEmpty(); if (chat.input) chat.input.focus(); },
+      isOpen: open,
+      isRetracted: () => retracted,
+    };
+  })();
+
+  /* ====================================================================================================================
      Relecture du document (fautes et tournures, corrections applicables une à une)
      ==================================================================================================================== */
   const REVIEW_ASK = 'Relis le texte et repère les fautes d’orthographe, de grammaire, d’accord, de conjugaison et de ponctuation, ainsi que les tournures vraiment maladroites. ' +

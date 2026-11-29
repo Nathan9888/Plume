@@ -427,7 +427,7 @@
 
   /* Rail d'icônes : le panneau réduit reste à portée de clic, avec les compteurs de commentaires et de suggestions. */
   const RAIL = [['comments', 'i-comment', 'Commentaires'], ['suggestions', 'i-suggest', 'Suggestions'], ['versions', 'i-history', 'Versions'],
-    ['variables', 'i-at', 'Variables'], ['assistant', 'i-sparkle', 'Assistant IA']];
+    ['variables', 'i-at', 'Variables']];
   RAIL.forEach(([id, icon, label]) => rail.append(h('button', { type: 'button', class: 'rail-btn', 'data-tab': id, title: label, 'aria-label': label },
     P.svgIcon(icon), h('span', { class: 'rail-badge', hidden: true }))));
   rail.append(h('button', { type: 'button', class: 'rail-btn rail-close', title: 'Fermer le panneau', 'aria-label': 'Fermer le panneau', onclick: () => { side.hidden = true; } }, P.svgIcon('i-close', 'sm')));
@@ -536,7 +536,11 @@
   handle.addEventListener('click', () => { if (dragged) return; toggleCollapsed(); });
   rail.addEventListener('click', (e) => { const b = e.target.closest('.rail-btn[data-tab]'); if (b) P.showPanel(b.dataset.tab); });
 
-  P.showPanel = (name) => { if (name) tab = name; side.hidden = false; if (collapsed) setCollapsed(false); fitSide(); P.renderPanel(); };
+  // l'assistant n'est plus un onglet : c'est un panneau flottant en verre (voir ai-ui.js)
+  P.showPanel = (name) => {
+    if (name === 'assistant') { if (P.assistant) P.assistant.open(); return; }
+    if (name) tab = name; side.hidden = false; if (collapsed) setCollapsed(false); fitSide(); P.renderPanel();
+  };
   P.renderPanel = () => {
     paintRail();
     if (side.hidden || collapsed) return;
@@ -554,7 +558,10 @@
     if (fn) fn(body);
   };
   // le bouton de la barre ferme le panneau s'il est déjà affiché sur cet onglet ; réduit, il le redéveloppe
-  const togglePanel = (name) => { if (!side.hidden && !collapsed && tab === name) side.hidden = true; else P.showPanel(name); };
+  const togglePanel = (name) => {
+    if (name === 'assistant') { if (P.assistant) P.assistant.toggle(); return; }
+    if (!side.hidden && !collapsed && tab === name) side.hidden = true; else P.showPanel(name);
+  };
   app.togglePanel = togglePanel;
   $('#btn-history').addEventListener('click', () => togglePanel('versions'));
   $('#btn-comments').addEventListener('click', () => togglePanel('comments'));

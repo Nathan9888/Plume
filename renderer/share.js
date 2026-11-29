@@ -176,34 +176,5 @@
     if (r && r.button === 'leave') P.app.leaveShared(id);
   }
 
-  /* ---------- Menu de rôle (carte de profil) ---------- */
-  /** Section « Mon rôle dans ce document » : Édition, Suggestion, Lecture. Les rôles au-dessus de celui qu'on m'a accordé sont grisés. */
-  function roleSection(close) {
-    const A = P.app;
-    if (!A.inDoc()) return null;
-    const cap = A.modeCap();
-    const rank = { view: 0, suggest: 1, edit: 2 };
-    const cur = P.state.mode;
-    const owned = A.role() === 'owner';
-    const box = h('div', { class: 'role-box', role: 'radiogroup', 'aria-label': 'Mon rôle dans ce document' });
-    for (const k of Object.keys(A.MODES)) {
-      const m = A.MODES[k];
-      const locked = rank[k] > rank[cap];
-      box.append(h('button', { type: 'button', class: 'role-opt' + (k === cur ? ' on' : ''), role: 'radio', 'aria-checked': String(k === cur), disabled: locked,
-        title: locked ? 'Votre rôle sur ce document ne le permet pas' : '', onclick: () => { A.setMode(k); close(); } },
-      h('span', { class: 'ro-ic' }, P.svgIcon(m.icon)),
-      h('span', { class: 'ro-txt' }, h('b', { text: m.label }), h('span', { text: locked ? 'Non autorisé par le propriétaire' : m.desc })),
-      h('span', { class: 'ro-ck' }, k === cur ? P.svgIcon('i-check', 'sm') : null)));
-    }
-    const kids = [h('h4', { text: 'Mon rôle dans ce document' }), box];
-    if (!owned) {
-      const info = A.collabInfo();
-      const meta = info && Y.doc(info.docId);
-      const owner = meta && Y.person(meta.user_id);
-      kids.push(h('p', { class: 'role-note', text: 'Partagé par ' + (owner ? owner.name : 'son propriétaire') + ' · rôle accordé : ' + (ROLE[A.role()] || '—') + '.' }));
-    }
-    return h('div', { class: 'pc-sec pc-role' }, kids);
-  }
-
-  P.share = { open, roleSection };
+  P.share = { open };
 })();
