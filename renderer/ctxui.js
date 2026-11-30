@@ -66,6 +66,7 @@
   const settingsItems = () => [
     { label: 'Paramètres…', icon: 'i-settings', action: () => S().openDialog('appearance') },
     { label: 'Raccourcis clavier', hint: 'Ctrl+/', icon: 'i-keyboard', action: () => S().openDialog('shortcuts') },
+    { label: 'Tutoriel de Plume…', icon: 'i-bulb', action: () => P.tour && P.tour.start() },
   ];
   const newOpen = () => [
     { label: 'Nouveau document', hint: 'Ctrl+N', icon: 'i-doc', action: () => A().newDoc() },

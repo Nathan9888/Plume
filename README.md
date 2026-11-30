@@ -85,6 +85,12 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
 - **Fenêtres déplaçables** : boîtes de dialogue, Paramètres, palette de commandes, saisie vocale, recherche et remplacement, cartes de l'assistant et de
   l'orthographe, commentaires, émojis, carte du profil et panneau de l'assistant se saisissent par leur barre de titre (ou une zone vide) et se glissent
   où l'on veut ; elles ne sortent jamais de l'écran. La saisie vocale, la recherche et l'assistant retrouvent leur place à la réouverture. Voir `drag.js`.
+- **Tutoriel guidé en surbrillance** : une visite complète de l'application, sujet par sujet (accueil, fichier, mise en forme, rédaction, outils, réglages).
+  L'écran s'assombrit, la zone expliquée reste éclairée et une carte en verre la commente, avec **Précédent**, **Suivant** et **Passer** ; la barre de
+  progression est découpée par sujet (un clic y mène directement) et le clavier suffit (`←` `→` `Entrée` `Échap`). Le tour ouvre ce qu'il faut montrer
+  (recherche, plan, panneau latéral, assistant, palette, réglages) puis remet tout comme avant ; depuis l'accueil il travaille dans un document vierge
+  temporaire qu'il referme. Il s'affiche **une fois, à la première utilisation**, et se relance depuis **Paramètres → Tutoriel**, le menu **Aide → Tutoriel
+  de Plume…**, la carte du profil ou la palette de commandes (réglage « Revoir le tutoriel au prochain démarrage »). Voir `tour.js`.
 - **Clic droit partout** : chaque zone de l'interface a son menu (onglets, accueil, barres, plan, panneau latéral et ses cartes, champs de texte,
   boîtes de dialogue) ; `Maj` + clic droit laisse le menu natif. Voir `ctxui.js`.
 - **Menu contextuel** (clic droit) : couper/copier/coller, coller sans mise en forme, suggestions d'orthographe et
@@ -266,6 +272,7 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   selects.js   listes déroulantes (<select>) au style macOS · colorpop.js : palette de couleurs
   ai.js        noyau de l'assistant IA (consignes, garde-fous, insertion) · ai-ui.js : cartes, panneau flottant de l'Assistant, relecture
   focus.js     mode concentration
+  tour.js      tutoriel guidé en surbrillance (étapes, projecteur, carte, navigation accueil ↔ document, restauration)
 web/           version navigateur : native-web.js (remplace le pont Electron) et build.js (assemble Plume.html)
   review.js    commentaires et mode Suggestion
   store.js     format de fichier .plume, images dédupliquées, versions

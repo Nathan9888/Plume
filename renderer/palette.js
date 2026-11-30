@@ -16,6 +16,7 @@
   const KEYWORDS = [
     [/pdf|docx|word|html|markdown/i, 'exporter export télécharger enregistrer sous convertir'],
     [/imprimer/i, 'imprimante print'],
+    [/tutoriel/i, 'visite guidee decouvrir guide aide premiers pas debuter apprendre'],
     [/mot de passe/i, 'chiffrer chiffrement sécurité protéger'],
     [/sombre|clair|thème/i, 'apparence mode theme'],
     [/tableau/i, 'grille lignes colonnes'],

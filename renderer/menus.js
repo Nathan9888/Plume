@@ -277,6 +277,8 @@
       { label: 'Modules complémentaires : pas disponibles', disabled: true },
     ] },
     { label: 'Aide', items: () => [
+      { label: 'Tutoriel de Plume…', desc: 'Visite guidée de l’application, en surbrillance', icon: 'i-bulb', action: () => P.tour && P.tour.start() },
+      '-',
       { label: 'Raccourcis clavier', hint: 'Ctrl+/', icon: 'i-keyboard', action: () => C().openDialog('shortcuts') },
       { label: 'Paramètres…', icon: 'i-settings', action: () => C().openDialog('appearance') },
       ...(typeof native !== 'undefined' && native.install && native.install.available()

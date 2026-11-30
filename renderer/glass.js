@@ -11,9 +11,9 @@
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
   /** Tout ce qui flotte au-dessus du document ou de l'interface. */
-  const SEL = '.menu, .pop-card, #selbar, .em-pop, #spellpill, #spellcard, #aicard, #voicecard, .crop-bar, #findbar, #atmenu, #tip, #toast, #focuspill, .modal, .settings, .cmt-pop, .pal, #aipanel';
+  const SEL = '.menu, .pop-card, #selbar, .em-pop, #spellpill, #spellcard, #aicard, #voicecard, .crop-bar, #findbar, #atmenu, #tip, #toast, #focuspill, .modal, .settings, .cmt-pop, .pal, #aipanel, #tourcard';
   /** Grands panneaux de lecture : un peu plus de matière pour que le texte reste net. */
-  const PANEL = '.modal, .settings, .pal, .pop-card, .cmt-pop, #aicard, #spellcard, .em-pop, #voicecard, #aipanel';
+  const PANEL = '.modal, .settings, .pal, .pop-card, .cmt-pop, #aicard, #spellcard, .em-pop, #voicecard, #aipanel, #tourcard';
   const root = document.documentElement;
   const supported = /Chrome\/\d+/.test(navigator.userAgent) && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'blur(1px)'));
   const MAX_FILTERS = 48;

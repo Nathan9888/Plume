@@ -98,6 +98,8 @@
     { key: 'homeView', hidden: true, type: 'select', def: 'grid', options: [['grid', ''], ['list', '']] },
     { key: 'homeSort', hidden: true, type: 'select', def: 'recent', options: [['recent', ''], ['title', '']] },
     { key: 'tplOpen', hidden: true, type: 'toggle', def: false },
+    { key: 'tourNext', section: 'tour', grp: 'Démarrage', type: 'toggle', def: false, label: 'Revoir le tutoriel au prochain démarrage',
+      desc: 'Le tutoriel s’affiche seul la première fois. Activez ceci pour qu’il se relance à la prochaine ouverture de Plume.' },
   ];
   const optVals = (d) => (d.options || []).map((o) => (Array.isArray(o) ? o[0] : o));
   const valid = (d, v) => {
@@ -339,7 +341,8 @@
       h('div', { class: 'pc-foot' },
         h('button', { type: 'button', class: 'chipbtn', onclick: () => { P.pop.close(); P.settings.openDialog('appearance'); } }, svgIcon('i-settings', 'sm'), 'Tous les paramètres'),
         h('button', { type: 'button', class: 'chipbtn', onclick: () => { P.pop.close(); P.settings.openDialog('shortcuts'); } }, svgIcon('i-keyboard', 'sm'), 'Raccourcis'),
-        h('button', { type: 'button', class: 'chipbtn', onclick: () => { P.pop.close(); P.settings.openDialog('about'); } }, svgIcon('i-info', 'sm'), 'À propos')));
+        h('button', { type: 'button', class: 'chipbtn', onclick: () => { P.pop.close(); P.settings.openDialog('about'); } }, svgIcon('i-info', 'sm'), 'À propos'),
+        h('button', { type: 'button', class: 'chipbtn', onclick: () => { P.pop.close(); if (P.tour) P.tour.start(); } }, svgIcon('i-bulb', 'sm'), 'Tutoriel')));
     P.pop.open(card, { anchor, align: 'right' });
     P.paintAvatars();
   };
@@ -441,6 +444,7 @@
     ['edit', 'Édition', 'i-edit'],
     ['ai', 'Intelligence artificielle', 'i-sparkle'],
     ['files', 'Fichiers et données', 'i-folder'],
+    ['tour', 'Tutoriel', 'i-bulb'],
     ['shortcuts', 'Raccourcis clavier', 'i-keyboard'],
     ['about', 'À propos', 'i-info'],
   ];
@@ -512,6 +516,19 @@
     P.paintAvatars();
   }
 
+  /* ---------- Section « Tutoriel » : lancer la visite guidée ---------- */
+  function tourTop(body) {
+    const n = P.tour ? P.tour.count() : 0;
+    body.append(h('p', { class: 'lead', text: 'Une visite guidée en surbrillance : l’écran s’assombrit et chaque zone de Plume s’éclaire à son tour — accueil, menus, barre d’outils, page, assistant IA, paramètres — avec une courte explication. Vous pouvez passer à l’étape suivante, revenir en arrière ou tout quitter à tout moment.' }));
+    body.append(h('div', { class: 'tour-hero' },
+      h('span', { class: 'tour-ic' }, svgIcon('i-bulb')),
+      h('div', { class: 'tour-hero-t' }, h('b', { text: 'Découvrir Plume pas à pas' }), h('span', { text: (n ? n + ' étapes · ' : '') + 'environ 3 minutes · clavier : ← → Échap' })),
+      h('button', { type: 'button', class: 'chipbtn primary', text: 'Lancer le tutoriel', onclick: () => {
+        if (P.settings.closeDialog) P.settings.closeDialog();
+        if (P.tour) P.tour.start();
+      } })));
+  }
+
   function renderSection(id, body) {
     body.replaceChildren();
     const title = (SECTIONS.find((s) => s[0] === id) || [])[1];
@@ -529,6 +546,7 @@
       body.append(h('p', { class: 'lead', text: 'Vos documents restent sur votre ordinateur (fichiers .plume) ou, si vous vous connectez, dans votre compte en ligne pour être synchronisés. Plume n’envoie rien d’autre sur Internet, sauf si vous activez l’assistant IA (Paramètres → Intelligence artificielle) : seul le texte que vous soumettez à l’IA part alors vers le service que vous avez choisi (Claude ou Google Gemini), avec votre propre clé.' }));
     } else {
       if (id === 'ai') aiTop(body);
+      if (id === 'tour') tourTop(body);
       const groups = [];
       SCHEMA.filter((d) => !d.hidden && d.section === id && (!d.prov || d.prov === S.aiProvider)).forEach((d) => {
         let g = groups.find((x) => x.name === (d.grp || ''));

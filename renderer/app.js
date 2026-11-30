@@ -49,6 +49,7 @@
   const src = (t) => (t.id === activeId ? state : t.st);       // l'onglet actif vit dans l'état « vivant »
   const inDoc = () => activeId !== 'home' && !!current();
   app.inDoc = inDoc;
+  app.activeId = () => activeId;
 
   function captureActive() {
     const t = current();
@@ -1319,5 +1320,6 @@
     if (!state.author) await askAuthor(true);
     await restoreRecovery();
     if (init.file) await openFile(init.file);
+    if (P.tour) P.tour.maybeAutoStart();                         // première utilisation : le tutoriel guidé s'affiche (une seule fois)
   };
 })();
