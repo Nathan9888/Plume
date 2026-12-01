@@ -10,7 +10,7 @@
   const MAX_BODY = 12 * 1024 * 1024;
   const PAGE = 500;
   /* Réglages propres à l'appareil : jamais envoyés, jamais appliqués depuis un autre appareil. */
-  const LOCAL_ONLY = new Set(['uiZoom', 'aiOn', 'aiGeminiOk', 'syncProfile']);
+  const LOCAL_ONLY = new Set(['uiZoom', 'aiOn', 'aiGeminiOk', 'syncProfile', 'spellAi', 'spellAiOk', 'spellAiAsked']);
 
   const listeners = new Set();
   const emit = (t) => listeners.forEach((fn) => { try { fn(t); } catch (_) { /* un abonné défaillant ne bloque pas les autres */ } });

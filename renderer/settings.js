@@ -81,6 +81,18 @@
     { key: 'spellLang', section: 'edit', grp: 'Orthographe', quick: true, type: 'select', def: 'both', label: 'Langue du correcteur',
       desc: 'Dictionnaires intégrés : aucune connexion Internet nécessaire. Un clic sur un mot souligné propose la correction.',
       options: [['both', 'Français et anglais'], ['fr', 'Français'], ['en', 'Anglais']] },
+    { key: 'spellGrammar', section: 'edit', grp: 'Orthographe', quick: true, type: 'toggle', def: true, dep: 'spell', label: 'Grammaire et ponctuation',
+      desc: 'Repère les accords (« des chat »), les homophones (« ils son »), les verbes mal terminés (« pour mangé »), les mots répétés, les majuscules et les espaces en trop. Fonctionne sans Internet.' },
+    { key: 'spellAi', section: 'edit', grp: 'Orthographe', type: 'toggle', def: false, dep: 'spell', label: 'Correction intelligente (IA)',
+      desc: 'Avec votre clé API (Claude ou Gemini), l’IA relit en arrière-plan les paragraphes que vous écrivez : fautes que le dictionnaire ne voit pas, accords, conjugaisons, et noms propres à ne pas souligner. Le texte de ces paragraphes est envoyé au fournisseur ; rien d’autre.' },
+    { key: 'spellAiModel', section: 'edit', grp: 'Orthographe', type: 'select', def: 'fast', dep: 'spellAi', label: 'Modèle de la correction intelligente',
+      desc: 'Le modèle rapide (Haiku, Flash) suffit pour corriger et consomme moins de votre quota.',
+      options: [['fast', 'Rapide (recommandé)'], ['same', 'Celui de l’assistant']] },
+    { key: 'spellAiScope', section: 'edit', grp: 'Orthographe', type: 'select', def: 'typed', dep: 'spellAi', label: 'Paragraphes relus par l’IA',
+      desc: '« Ce que j’écris » n’envoie que les paragraphes que vous tapez ou modifiez. « Tout le document » relit aussi ceux qui sont près de l’écran, ce qui consomme davantage de quota.',
+      options: [['typed', 'Ce que j’écris (recommandé)'], ['all', 'Tout le document']] },
+    { key: 'spellAiOk', section: 'edit', hidden: true, type: 'toggle', def: false },
+    { key: 'spellAiAsked', section: 'edit', hidden: true, type: 'toggle', def: false },
     { key: 'openMode', section: 'edit', grp: 'Ouverture', type: 'select', def: 'edit', label: 'Mode à l’ouverture d’un fichier',
       desc: 'Choisissez « Lecture seule » pour éviter de modifier un document par accident.',
       options: [['edit', 'Édition'], ['view', 'Lecture seule']] },
@@ -149,6 +161,9 @@
     wordCount() { document.body.classList.toggle('nocount', !S.wordCount); },
     spell() { P.editor.spellcheck = false; const b = P.$('#tb-spell'); if (b) b.classList.toggle('on', S.spell); if (P.spell) P.spell.refresh(); },
     spellLang() { if (P.spell) P.spell.refresh(); },
+    spellGrammar() { if (P.spell) P.spell.refresh(); },
+    spellAi() { if (P.proof) P.proof.aiChanged(); },
+    spellAiModel() { if (P.proof) P.proof.aiChanged(); },
   };
 
   function set(key, value) {

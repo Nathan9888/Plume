@@ -256,6 +256,10 @@
       { label: 'Orthographe et grammaire', icon: 'i-spell', items: () => [
         { label: 'Vérification de l’orthographe…', icon: 'i-spell', hint: 'Ctrl+Alt+X', action: () => P.actions.spellcard() },
         { label: 'Correcteur orthographique pendant la frappe', checked: () => C().get('spell'), action: () => C().set('spell', !C().get('spell')) },
+        { label: 'Grammaire et ponctuation', checked: () => C().get('spellGrammar'), disabled: () => !C().get('spell'), action: () => C().set('spellGrammar', !C().get('spellGrammar')) },
+        { label: 'Correction intelligente (IA)', icon: 'i-sparkle', checked: () => C().get('spellAi'), disabled: () => !C().get('spell'), action: () => C().set('spellAi', !C().get('spellAi')) },
+        '-',
+        { label: 'Réactiver les règles désactivées', disabled: () => !(P.proof && P.proof.disabledCount), action: () => { P.proof.enableAllRules(); P.toast('Les règles de grammaire sont toutes réactivées.'); } },
       ] },
       { label: 'Nombre de mots', hint: 'Ctrl+Maj+C', icon: 'i-info', action: () => P.tools.wordCount() },
       { label: 'Rechercher et remplacer…', hint: 'Ctrl+H', icon: 'i-search', action: () => P.openFind() },

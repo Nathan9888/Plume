@@ -212,7 +212,7 @@
     const id = 'r' + Math.random().toString(36).slice(2) + Date.now().toString(36);
     let text = '';
     const n = nat();
-    const promise = Promise.resolve(n.ai.complete({ id, provider: provider(), model: modelOf(), system: o.system || SYSTEM, messages: o.messages, maxTokens: o.maxTokens },
+    const promise = Promise.resolve(n.ai.complete({ id, provider: provider(), model: o.model || modelOf(), system: o.system || SYSTEM, messages: o.messages, maxTokens: o.maxTokens },
       (c) => { text += c; if (o.onChunk) o.onChunk(text); }))
       .then((r) => (r && r.error ? { error: r.error } : { text: (r && r.text) || text, cancelled: !!(r && r.cancelled) }))
       .catch((e) => ({ error: 'Erreur : ' + (e && e.message ? e.message : e) }));

@@ -28,6 +28,11 @@
     try { return P.spell.isBad(w.text) ? { bad: true, suggestions: P.spell.suggest(w.text) } : null; } catch (_) { return null; }
   }
 
+  function proofInfo(w) {
+    if (!w || !P.spell || !P.spell.itemAt || !P.settings.get('spell')) return null;
+    try { const it = P.spell.itemAt(w.node, w.start + Math.floor((w.end - w.start) / 2)); return it && it.kind !== 'spell' ? it : null; } catch (_) { return null; }
+  }
+
   function items(ctx) {
     const ro = state.mode === 'view';
     const hasSel = !!ctx.hasSel;
@@ -36,6 +41,13 @@
     const act = (name) => () => { toEd(); if (P.actions[name]) P.actions[name](); };
     const list = [];
 
+    if (ctx.proof) {
+      const it = ctx.proof;
+      const lab = it.label || it.fix || 'Corriger';
+      list.push({ label: lab, icon: it.kind === 'ai' ? 'i-sparkle' : null, action: () => { P.restoreSel(); P.spell.apply(it); } });
+      if (it.reason) list.push({ label: it.reason.length > 64 ? it.reason.slice(0, 62) + '…' : it.reason, disabled: true });
+      list.push({ label: 'Ignorer', action: () => P.spell.ignore(it) }, '-');
+    }
     if (ctx.spell) {
       const w = ctx.word;
       const sug = (ctx.spell.suggestions || []).slice(0, 5);
@@ -47,6 +59,7 @@
         sel.removeAllRanges();
         sel.addRange(r);
         document.execCommand('insertText', false, s);
+        if (P.spell.pick) P.spell.pick(w.text, s);
       } }));
       if (!sug.length) list.push({ label: 'Aucune suggestion', disabled: true });
       list.push({ label: 'Ajouter au dictionnaire', action: () => { P.spell.add(w.text); P.toast('« ' + w.text + ' » ajouté au dictionnaire personnel.'); } }, '-');
@@ -124,7 +137,7 @@
     P.saveSel();
 
     const word = keyboard ? null : wordAt(x, y);
-    const ctx = { hasSel: sel.rangeCount && !sel.isCollapsed, word, spell: spellInfo(word) };
+    const ctx = { hasSel: sel.rangeCount && !sel.isCollapsed, word, spell: spellInfo(word), proof: proofInfo(word) };
     if (P.selbar) P.selbar.hide();
     P.menu.open(items(ctx), { x, y });
   }, true);

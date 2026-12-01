@@ -60,7 +60,7 @@
         text: '`Ctrl+S` enregistre le document en fichier `.plume` sur votre ordinateur (`F12` pour « Enregistrer sous… »). Dans **Fichier › Télécharger**, exportez en Word (.docx), PDF, page Web (.html) ou Markdown (.md).' },
 
       { topic: 'Mise en forme', icon: 'i-undo', where: 'doc', tb: true, target: [tb(1)], side: 'bottom', title: 'Annuler, imprimer, zoom',
-        text: 'Annulez et rétablissez vos actions (`Ctrl+Z`, `Ctrl+Y`), imprimez (`Ctrl+P`), lancez le correcteur orthographique et réglez le zoom de la page.' },
+        text: 'Annulez et rétablissez vos actions (`Ctrl+Z`, `Ctrl+Y`), imprimez (`Ctrl+P`), lancez le correcteur (orthographe, grammaire et, avec votre clé API, correction intelligente par l’IA) et réglez le zoom de la page.' },
       { topic: 'Mise en forme', icon: 'i-title', where: 'doc', tb: true, target: [tb(2), tb(3)], side: 'bottom', title: 'Style, police et taille',
         text: 'Choisissez le style du paragraphe (texte normal, titres, citation…), la police et la taille. Les titres alimentent le plan du document et le sommaire automatique.' },
       { topic: 'Mise en forme', icon: 'i-bold', where: 'doc', tb: true, target: [tb(4)], side: 'bottom', title: 'Gras, italique, couleurs',

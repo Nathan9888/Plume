@@ -107,7 +107,8 @@ texte moderne (menus, barre d'outils, plan, panneau latéral).
 ## Ce que Plume fait
 
 **Édition** — styles de titres, polices, tailles, couleurs, surlignage, listes, listes de tâches, tableaux, images, liens, sauts de page,
-recherche et remplacement, plan du document, **correcteur orthographique intégré** (français et anglais, hors connexion, identique dans les deux versions).
+recherche et remplacement, plan du document, **correcteur intégré** (français et anglais, hors connexion, identique dans les deux versions) :
+orthographe (soulignement rouge), **grammaire et ponctuation** (soulignement bleu) et, si vous le souhaitez, **correction intelligente par l'IA** (voir plus bas).
 
 **Vraies pages (comme Google Docs)** — le document est dessiné sur de **vraies feuilles Lettre séparées par un espace gris**, avec des marges de 2,5 cm
 sur chaque page ; le texte passe d'une page à l'autre **ligne par ligne**, un tableau se coupe **entre deux lignes**, un saut de page manuel
@@ -169,6 +170,20 @@ abonnement ni serveur : l'IA est **désactivée par défaut**, et rien n'est env
   Le panneau latéral (commentaires, suggestions, versions, variables) est **rétractable** : la poignée au milieu de son bord gauche le réduit en un rail d'icônes (avec les compteurs de commentaires et de suggestions) pour laisser toute la place au document ; une icône du rail ou la poignée le redéploie. Le bouton ✕ le ferme complètement. On peut aussi **saisir son bord gauche à la souris** : tiré vers la gauche, il s'élargit (jusqu'à 760 px, en laissant toujours 420 px au document) ; tiré vers la droite sous 280 px, il se rétracte en rail ; depuis le rail, tiré vers la gauche, il se redéploie. Un double-clic sur le bord bascule aussi, les flèches ←/→ ajustent la largeur au clavier, et la largeur choisie est mémorisée.
 - *Relecture* (Outils → Assistant IA, ou la carte d'orthographe) : fautes et tournures maladroites listées une à une, avec **Appliquer / Ignorer / Tout appliquer**.
 - *Orthographe* : la pastille d'un mot fautif propose « Corriger la phrase avec l'IA ».
+- **Correcteur plus intelligent** (v1.10) :
+  - *Sans IA, hors connexion* — `grammar.js` repère les homophones (« ils son », « il à mangé », « sa va », « quand à moi »), les infinitifs et participes mal terminés
+    (« pour mangé », « il a manger », « elle est arriver »), les accords après « des / ces / plusieurs » (« des chat »), « tout les », « quelque soit », « c'est à dire »,
+    les mots répétés, les majuscules oubliées, les espaces en trop ou manquantes et, en anglais, « could of », « then/than », « its/it's », « a/an »…
+    Chaque repère s'explique (règle en une phrase) ; on peut l'appliquer, l'ignorer ou **ne plus signaler ce type d'erreur** (réactivable dans Outils → Orthographe et grammaire).
+    Les règles vérifient le dictionnaire avant de signaler (« des chat » seulement si « chats » existe), évitent les adresses, le code et les dialogues, et attendent la fin de la frappe.
+  - *Suggestions classées* : l'accent seul d'abord (« ecole » → « école »), puis les noms propres et termes déjà employés dans le document, puis vos choix précédents.
+  - *Correction intelligente (facultative, avec votre clé Claude ou Gemini)* — Paramètres → Édition → « Correction intelligente (IA) ». **Désactivée par défaut** : quand une clé est
+    branchée, Plume propose une seule fois de l'activer, puis demande votre accord en disant ce qui part et vers qui. Une fois activée, l'IA relit en arrière-plan, quelques secondes
+    après votre dernière frappe, **uniquement les paragraphes que vous écrivez ou modifiez** (ou, au choix, ceux proches de l'écran). Elle repère les fautes que le dictionnaire ne voit pas
+    (accords lointains, conjugaisons, mot manquant…) et indique les noms propres et termes techniques corrects pour qu'ils ne soient plus soulignés. Un modèle rapide et économique
+    (Haiku / Flash) est utilisé par défaut. Garde-fous : jamais un document chiffré ni un paragraphe contenant des données sensibles ; un extrait signalé doit exister tel quel et
+    la correction doit rester une correction (pas une réécriture) ; un paragraphe déjà relu n'est pas renvoyé ; attente croissante après une erreur, pause après quatre échecs,
+    plafond de 150 relectures par session. La pastille « ✦ Correction IA » de la barre d'état montre l'état et permet de la couper en un clic.
 - **Confidentialité** : seul le texte concerné (sélection ; document entier pour le panneau et la relecture) et votre consigne partent vers `api.anthropic.com` ;
   jamais votre nom ni autre chose. Avant l'envoi, Plume **détecte les données sensibles** (carte, NAS, IBAN…) et demande confirmation, et **refuse** par défaut les
   documents chiffrés. Dans l'application Windows, la clé est chiffrée par le coffre du système (`safeStorage`) et reste dans le processus principal ; la page n'a toujours
@@ -267,7 +282,9 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   glass.js     verre liquide : filtre de réfraction SVG appliqué à tout ce qui flotte (menus, fenêtres, bulles)
   drag.js      fenêtres flottantes déplaçables (propriété CSS translate, bornes d'écran, positions mémorisées)
   hunspell.js  moteur de correction compatible Hunspell · dict-fr.js / dict-en.js : dictionnaires intégrés
-  spell.js     soulignement ondulé, pastille de correction, carte « Vérification »
+  spell.js     soulignement ondulé (rouge : orthographe, bleu : grammaire), pastille de correction, carte « Vérification », classement des suggestions
+  grammar.js   règles de grammaire et de ponctuation (français et anglais), classement des suggestions (module pur, testable sous Node)
+  proof.js     balayage des règles par bloc, correction intelligente par l'IA (consentement, lots, garde-fous, erreurs), pastille « ✦ » de la barre d'état
   cursors.js   curseurs dessinés (taille et couleur réglables)
   selects.js   listes déroulantes (<select>) au style macOS · colorpop.js : palette de couleurs
   ai.js        noyau de l'assistant IA (consignes, garde-fous, insertion) · ai-ui.js : cartes, panneau flottant de l'Assistant, relecture
