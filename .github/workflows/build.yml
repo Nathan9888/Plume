@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run dist
-      - name: Version sans installateur (zip) : à décompresser puis lancer Plume.exe
+      - name: "Version sans installateur (zip), à décompresser puis lancer Plume.exe"
         shell: pwsh
         run: |
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
