@@ -305,3 +305,9 @@ web/           version navigateur : native-web.js (remplace le pont Electron) et
 ```
 
 Le format `.plume` est du JSON lisible (HTML du document, commentaires, variables, versions, images).
+
+### Si l'installateur Windows échoue
+
+Chaque version est aussi publiée **sans installateur** : `Plume-Windows-<version>.zip`. Décompressez-le (clic droit → Extraire tout) dans un dossier de votre choix, puis double-cliquez sur `Plume.exe` ; rien d'autre à installer.
+Pour l'installateur lui-même, le message « Error launching installer » (Nullsoft) vient presque toujours de l'ordinateur : téléchargement incomplet (retéléchargez), fichier bloqué
+(clic droit sur l'.exe → Propriétés → cocher « Débloquer »), antivirus ou Windows Defender qui isole le fichier non signé, ou moins de 600 Mo libres dans le dossier temporaire.

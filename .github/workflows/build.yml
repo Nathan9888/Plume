@@ -18,6 +18,12 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run dist
+      - name: Version sans installateur (zip) : à décompresser puis lancer Plume.exe
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Compress-Archive -Path "dist/win-unpacked/*" -DestinationPath "dist/Plume-Windows-$v.zip" -CompressionLevel Optimal
+          Get-Item "dist/Plume-Windows-$v.zip" | Select-Object Name, Length
       - uses: actions/upload-artifact@v4
         with:
           name: Plume-installateur
@@ -31,7 +37,7 @@ jobs:
           TAG="v$VERSION"
           cp "dist/Plume Setup $VERSION.exe" "dist/Plume-Setup-$VERSION.exe"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/Plume-Setup-$VERSION.exe" --clobber
+            gh release upload "$TAG" "dist/Plume-Setup-$VERSION.exe" "dist/Plume-Windows-$VERSION.zip" --clobber
           else
-            gh release create "$TAG" "dist/Plume-Setup-$VERSION.exe" --target "$GITHUB_SHA" --title "Plume $VERSION" --notes "Installateur Windows de Plume $VERSION. Windows peut afficher un avertissement SmartScreen (installateur non signé) : Informations complémentaires, puis Exécuter quand même."
+            gh release create "$TAG" "dist/Plume-Setup-$VERSION.exe" "dist/Plume-Windows-$VERSION.zip" --target "$GITHUB_SHA" --title "Plume $VERSION" --notes "Installateur Windows de Plume $VERSION. Windows peut afficher un avertissement SmartScreen (installateur non signé) : Informations complémentaires, puis Exécuter quand même."
           fi
