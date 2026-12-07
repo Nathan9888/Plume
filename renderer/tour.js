@@ -73,7 +73,7 @@
         text: 'Insérez un tableau (une barre dédiée apparaît quand le curseur est dedans) ou un saut de page, effacez la mise en forme (`Ctrl+\\`), ouvrez la recherche ou vérifiez les données sensibles avant de partager.' },
 
       { topic: 'Rédaction', icon: 'i-doc', where: 'doc', target: ['#page'], area: pageTop, side: 'bottom', pad: 0, radius: 4, title: 'La page',
-        text: 'Écrivez directement sur la feuille. Sélectionnez du texte : une pastille d’actions apparaît juste dessous. Un clic droit ouvre le menu contextuel, et `@` insère puces intelligentes et blocs.' },
+        text: 'Écrivez directement sur la feuille. Sélectionnez du texte : une pastille d’actions apparaît juste dessous. Un clic droit ouvre le menu contextuel, et `@` insère puces intelligentes et blocs. Dans un document vide, des pastilles (notes de réunion, brouillon d’e-mail, suivi des tâches…) vous aident à démarrer.' },
       { topic: 'Rédaction', icon: 'i-eye', where: 'doc', target: ['#modebtn'], side: 'bottom', title: 'Édition, suggestion, lecture',
         text: '**Édition** pour écrire, **Suggestion** pour proposer des changements qu’on pourra accepter ou refuser, **Lecture** pour relire sans risquer de rien modifier.' },
       { topic: 'Rédaction', icon: 'i-search', where: 'doc', target: ['#findbar'], side: 'bottom', title: 'Rechercher et remplacer',

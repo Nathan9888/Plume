@@ -196,6 +196,10 @@ choisie et surbrillance de la couleur d'accent que les autres menus. Dans la bar
 réglages elle se superpose au bouton, la valeur choisie en face (comme sur un Mac). Les polices s'y affichent dans leur propre police
 et les titres à leur taille. Clavier : flèches, Début/Fin, Entrée, Échap, et frappe des premières lettres pour aller à une entrée.
 
+**Pastilles de départ** (v1.11) — dans un document vide, des pastilles apparaissent à droite du curseur, sur la première ligne : **Notes de réunion**, **Brouillon d'e-mail**, **Suivi des tâches** et **Plus**
+(liste de tâches, tableau, encadrés, sommaire, image, demander à l'IA, plan généré par l'IA, modèles, et tous les blocs du menu `@`). Un clic insère le bloc ; elles disparaissent dès qu'on écrit et reviennent si le document est vidé.
+Elles sont dessinées à part : jamais enregistrées, exportées ni imprimées, et absentes en lecture seule et en mode Suggestion. Réglage : **Paramètres → Édition → Suggestions dans un document vide**. Voir `starter.js`.
+
 **Menu `/`** — tapez `/` dans une ligne vide pour insérer rapidement : titres, listes, tableau, ligne de séparation, saut de page,
 **encadrés** colorés (information, astuce, attention, danger), **sommaire automatique** (il se met à jour tout seul et
 reste cliquable), etc. Continuez à taper pour filtrer, `Échap` pour fermer.
@@ -277,6 +281,7 @@ renderer/      l'interface (HTML/CSS/JavaScript sans dépendance)
   palette.js   palette de commandes
   emoji.js     sélecteur d'émojis (recherche, catégories)
   selbar.js    barre flottante de mise en forme
+  starter.js   pastilles de départ d'un document vide (Notes de réunion, Brouillon d'e-mail, Suivi des tâches, Plus)
   ctxmenu.js   menu contextuel du texte (orthographe, tableaux)
   ctxui.js     menus contextuels du reste de l'interface (onglets, accueil, panneaux, champs…)
   glass.js     verre liquide : filtre de réfraction SVG appliqué à tout ce qui flotte (menus, fenêtres, bulles)

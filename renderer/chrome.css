@@ -1131,3 +1131,20 @@ body[data-aprs="nesw"], body[data-aprs="nesw"] * { cursor: var(--cur-nesw, nesw-
 .po-btns .po-yes { background: var(--accent); color: #fff; font-weight: 500; }
 .po-btns .po-yes:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 .sc-head b, .sc-count { white-space: nowrap; }
+
+/* ---------- Pastilles de départ d'un document vide (starter.js) ---------- */
+#starter { position: absolute; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
+#starter .st-chip {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 13px 0 10px;
+  border: 0; border-radius: 14px; background: #eef1f7; color: #202124; font: 500 12.5px/1 var(--ui); letter-spacing: -.003em;
+  white-space: nowrap; cursor: var(--cur-pointer, pointer); transition: background .12s ease;
+}
+#starter .st-chip:hover { background: #e1e6f0; }
+#starter .st-chip:active { background: #d6dce9; }
+#starter .st-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#starter .st-chip .ic { width: 16px; height: 16px; flex: none; color: #444746; }
+:root[data-theme="dark"] body:not(.page-light) #starter .st-chip { background: rgba(255, 255, 255, .11); color: #ececf0; }
+:root[data-theme="dark"] body:not(.page-light) #starter .st-chip:hover { background: rgba(255, 255, 255, .18); }
+:root[data-theme="dark"] body:not(.page-light) #starter .st-chip:active { background: rgba(255, 255, 255, .24); }
+:root[data-theme="dark"] body:not(.page-light) #starter .st-chip .ic { color: #c9c9d0; }
+@media print { #starter { display: none !important; } }

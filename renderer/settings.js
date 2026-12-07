@@ -46,6 +46,8 @@
       desc: 'Affiche la liste des titres à gauche du document.' },
     { key: 'selBar', section: 'edit', grp: 'Édition', type: 'toggle', def: true, label: 'Pastille d’actions sous la sélection',
       desc: 'Mise en forme rapide, commentaire et émoji juste sous le texte sélectionné.' },
+    { key: 'starter', section: 'edit', grp: 'Édition', type: 'toggle', def: true, label: 'Suggestions dans un document vide',
+      desc: 'Pastilles « Notes de réunion », « Brouillon d’e-mail », « Suivi des tâches »… sur la première ligne d’un document vide.' },
     { key: 'aiOn', section: 'ai', hidden: true, type: 'toggle', def: false, label: 'Assistant IA' },
     { key: 'aiProvider', section: 'ai', hidden: true, type: 'select', def: 'claude', label: 'Fournisseur d’IA',
       options: [['claude', 'Claude (Anthropic)'], ['gemini', 'Google Gemini']] },

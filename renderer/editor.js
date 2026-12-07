@@ -642,11 +642,14 @@
       { group: 'Puces intelligentes', icon: '{ }', label: 'Variable', hint: 'Champ personnalisé', run: insertVariable },
       ...BLOCK_ITEMS,
       { group: 'Blocs', icon: '☑', label: 'Liste de tâches', hint: '', run: checklist },
-      { group: 'Blocs', icon: '▦', label: 'Tableau', hint: '', run: insertTable },
+      { group: 'Blocs', icon: '▦', label: 'Tableau', hint: '', run: actions.table },
       { group: 'Blocs', icon: '⤓', label: 'Saut de page', hint: '', run: actions.pagebreak },
       ...suggested,
     ];
   }
+
+  // Blocs de départ, aussi proposés par les pastilles d'un document vide (starter.js)
+  P.blocks = { meeting: blockMeeting, mail: blockMail, tracker: blockTracker, checklist, table: () => actions.table(), image: insertImage, toc: insertToc };
 
   function slashItems() {
     const T = (label, icon, run, kw, hint) => ({ group: 'Texte', icon, label, hint: hint || '', run, kw });
@@ -660,7 +663,7 @@
       { group: 'Listes', icon: '1.', label: 'Liste numérotée', hint: '', run: () => P.exec('insertOrderedList'), kw: 'ol numero' },
       { group: 'Listes', icon: '☑', label: 'Liste de tâches', hint: 'Cases à cocher', run: checklist, kw: 'todo checklist' },
       ...CALLOUTS.map((c) => ({ group: 'Encadrés', icon: c.glyph, tone: c.tone, label: c.label, hint: 'Encadré', run: () => insertCallout(c.kind), kw: 'callout encadre bloc ' + c.kw })),
-      { group: 'Insérer', icon: '▦', label: 'Tableau', hint: '', run: insertTable, kw: 'table grille' },
+      { group: 'Insérer', icon: '▦', label: 'Tableau', hint: '', run: actions.table, kw: 'table grille' },
       { group: 'Insérer', icon: '🖼', label: 'Image', hint: '', run: insertImage, kw: 'photo' },
       { group: 'Insérer', icon: '—', label: 'Ligne horizontale', hint: '', run: actions.hr, kw: 'separateur trait' },
       { group: 'Insérer', icon: '⤓', label: 'Saut de page', hint: '', run: actions.pagebreak, kw: 'page' },
